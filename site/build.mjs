@@ -1,0 +1,324 @@
+// Builds the GitHub Pages site into dist/ from the repository's single sources:
+// SPEC.md, schema/opf.schema.json and examples/*.opf.json.
+//
+// Environment:
+//   SITE_BASE   URL path the site is served under, e.g. "/open-pattern-format/" (default)
+//               or "/" for a custom domain. The Pages workflow sets it from configure-pages.
+//   REPO_URL    GitHub repository URL for header/footer links.
+import { cpSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import MarkdownIt from 'markdown-it';
+import { createHighlighter } from 'shiki';
+import { renderExampleSvg } from './example-svg.mjs';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const out = join(root, 'dist');
+const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
+
+const base = ((process.env.SITE_BASE ?? '/open-pattern-format/').replace(/\/?$/, '/')).replace(/^\/?/, '/');
+const repoUrl =
+  process.env.REPO_URL ??
+  (process.env.GITHUB_REPOSITORY ? `https://github.com/${process.env.GITHUB_REPOSITORY}` : 'https://github.com/ksons/open-pattern-format');
+
+const specSource = readFileSync(join(root, 'SPEC.md'), 'utf8');
+const schema = JSON.parse(readFileSync(join(root, 'schema/opf.schema.json'), 'utf8'));
+const example = JSON.parse(readFileSync(join(root, 'examples/minimal.opf.json'), 'utf8'));
+const version = specSource.match(/\*\*Version (\d+\.\d+\.\d+)\*\*/)?.[1] ?? pkg.version;
+const status = specSource.match(/\*\*Version [\d.]+\*\*\s*—\s*(\w+)/)?.[1] ?? '';
+
+// ---------------------------------------------------------------- markdown
+
+const highlighter = await createHighlighter({
+  themes: ['github-light', 'github-dark'],
+  langs: ['json', 'jsonc', 'text', 'bash'],
+});
+
+const escapeHtml = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+
+const md = new MarkdownIt({
+  html: false,
+  linkify: false,
+  typographer: false,
+  highlight(code, lang) {
+    const language = highlighter.getLoadedLanguages().includes(lang) ? lang : 'text';
+    return highlighter.codeToHtml(code, {
+      lang: language,
+      themes: { light: 'github-light', dark: 'github-dark' },
+      defaultColor: false,
+    });
+  },
+});
+
+// GitHub-compatible heading slugs, so that #anchors work on github.com and on the site.
+function slugify(text, seen) {
+  let slug = text
+    .toLowerCase()
+    .trim()
+    .replace(/[^\p{L}\p{N}\s_-]/gu, '')
+    .replace(/\s/g, '-');
+  const n = seen.get(slug) ?? 0;
+  seen.set(slug, n + 1);
+  return n ? `${slug}-${n}` : slug;
+}
+
+function renderSpec(source) {
+  const env = {};
+  const tokens = md.parse(source, env);
+  const toc = [];
+  const seen = new Map();
+  let title = '';
+
+  for (let i = 0; i < tokens.length; i++) {
+    const t = tokens[i];
+    if (t.type === 'heading_open') {
+      const inline = tokens[i + 1];
+      const text = inline.children.map((c) => c.content).join('');
+      const level = Number(t.tag.slice(1));
+      if (level === 1) {
+        title = text;
+        continue;
+      }
+      const id = slugify(text, seen);
+      t.attrSet('id', id);
+      inline.children.push(
+        Object.assign(new t.constructor('html_inline', '', 0), {
+          content: `<a class="anchor" href="#${id}" aria-label="Link to this section">#</a>`,
+        }),
+      );
+      if (level <= 3) toc.push({ level, id, text: inline.content });
+    }
+    // Relative links in SPEC.md point into the repository; the site mirrors those paths.
+    if (t.type === 'inline') {
+      for (const c of t.children) {
+        if (c.type !== 'link_open') continue;
+        const href = c.attrGet('href');
+        if (href && !/^([a-z]+:|#|\/)/i.test(href)) c.attrSet('href', base + href.replace(/^\.\//, ''));
+        if (href && /^https?:/.test(href)) c.attrSet('rel', 'noopener');
+      }
+    }
+    // Tables scroll horizontally on narrow screens.
+    if (t.type === 'table_open') t.attrSet('data-wrap', '');
+  }
+
+  let html = md.renderer.render(tokens, md.options, env);
+  html = html
+    .replace(/<table data-wrap="">/g, '<div class="table-wrap"><table>')
+    .replace(/<\/table>/g, '</table></div>')
+    // "*(informative)*" in headings becomes a badge.
+    .replace(/<em>\(informative\)<\/em>/g, '<span class="badge">informative</span>');
+  return { title, html, toc };
+}
+
+// ---------------------------------------------------------------- layout
+
+const fonts =
+  'https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap';
+
+function layout({ title, description, path, body, active }) {
+  const nav = [
+    ['Spec', 'spec/'],
+    ['Schema', 'schema/opf.schema.json'],
+    ['Example', 'examples/minimal.opf.json'],
+  ]
+    .map(([label, href]) => `<a href="${base}${href}"${active === href ? ' aria-current="page"' : ''}>${label}</a>`)
+    .join('');
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${escapeHtml(title)}</title>
+<meta name="description" content="${escapeHtml(description)}">
+<meta property="og:type" content="website">
+<meta property="og:title" content="${escapeHtml(title)}">
+<meta property="og:description" content="${escapeHtml(description)}">
+<meta property="og:site_name" content="Open Pattern Format">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="${base}favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="${fonts}">
+<link rel="stylesheet" href="${base}style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="bar">
+    <a class="brand" href="${base}"><img src="${base}favicon.svg" alt="" width="22" height="22"><span>OPF</span></a>
+    <nav aria-label="Main">${nav}</nav>
+    <a class="gh" href="${repoUrl}" aria-label="GitHub repository">GitHub</a>
+  </div>
+</header>
+${body}
+<footer class="site-footer">
+  <div class="bar">
+    <span>OPF ${version}${status ? ` · ${status}` : ''}</span>
+    <a href="${base}spec/">Spec</a>
+    <a href="${base}schema/opf.schema.json">JSON Schema</a>
+    <a href="${repoUrl}">GitHub</a>
+    <a href="${repoUrl}/issues">Issues</a>
+  </div>
+</footer>
+${path === 'spec/' ? `<script>${tocScript}</script>` : ''}
+</body>
+</html>
+`;
+}
+
+// Highlights the current section in the "On this page" list.
+const tocScript = `
+if (matchMedia('(max-width: 1000px)').matches) document.querySelector('.toc details').open = false;
+const links = new Map([...document.querySelectorAll('.toc a')].map((a) => [a.hash.slice(1), a]));
+const io = new IntersectionObserver((entries) => {
+  for (const e of entries) if (e.isIntersecting) {
+    for (const a of links.values()) a.removeAttribute('aria-current');
+    const a = links.get(e.target.id);
+    a?.setAttribute('aria-current', 'true');
+    const toc = document.querySelector('.toc');
+    if (a && toc.scrollHeight > toc.clientHeight) {
+      const top = a.offsetTop; // .toc is sticky, so it is the offsetParent
+      if (top < toc.scrollTop || top > toc.scrollTop + toc.clientHeight - 40) toc.scrollTop = top - toc.clientHeight / 3;
+    }
+  }
+}, { rootMargin: '0px 0px -75% 0px' });
+document.querySelectorAll('.prose h2[id], .prose h3[id]').forEach((h) => io.observe(h));
+`;
+
+function tocHtml(toc) {
+  let html = '<ol>';
+  let open = false;
+  for (const item of toc) {
+    const label = md.renderInline(item.text.replace(/\*?\(informative\)\*?/, '').trim());
+    if (item.level === 2) {
+      if (open) html += '</ol></li>';
+      html += `<li><a href="#${item.id}">${label}</a>`;
+      open = false;
+      const next = toc[toc.indexOf(item) + 1];
+      if (next?.level === 3) {
+        html += '<ol>';
+        open = true;
+      } else html += '</li>';
+    } else html += `<li><a href="#${item.id}">${label}</a></li>`;
+  }
+  if (open) html += '</ol></li>';
+  return html + '</ol>';
+}
+
+// ---------------------------------------------------------------- pages
+
+const spec = renderSpec(specSource);
+const description = 'An open, JSON-based interchange format for 2D apparel patterns: pieces, graded sizes, seams and topstitching.';
+
+const specPage = layout({
+  title: `Open Pattern Format (OPF) Specification, v${version}`,
+  description,
+  path: 'spec/',
+  active: 'spec/',
+  body: `<div class="doc">
+  <aside class="toc" aria-label="On this page">
+    <details open>
+      <summary>On this page</summary>
+      ${tocHtml(spec.toc)}
+    </details>
+  </aside>
+  <main id="main" class="prose">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="${base}">OPF</a> <span>/</span> Specification</nav>
+    <h1>${escapeHtml(spec.title)}</h1>
+    ${spec.html}
+    <p class="edit"><a href="${repoUrl}/blob/main/SPEC.md">View SPEC.md on GitHub</a> · <a href="${repoUrl}/edit/main/SPEC.md">Propose a change</a></p>
+  </main>
+</div>`,
+});
+
+const snippet = highlighter.codeToHtml(
+  `{
+  "version": "${version}",
+  "asset":  { "unit": "mm", /* … */ },
+  "style":  { "name": "ST-1042", "baseSize": "S" },
+  "sizes":  ["S", "M"],
+  "pieces": [{
+    "id": "front",
+    "name": "FRONT",
+    "sizes": {
+      "S": {
+        "vertices": [0, 0, 400, 0, 400, 300, 400, 600, 0, 600],
+        "boundary": { "start": 0, "closed": true,
+                      "segments": [{ "type": "lines", "to": [1, 2, 3, 4] }] },
+        "notches":  [{ "vertex": 2, "type": "v-slit" }]
+        /* … */
+      }
+    }
+  }],
+  "sewing": [{
+    "first":  { "piece": "front", "contour": { "property": "boundary" },
+                "start": 0.2, "end": 0.5 },
+    "second": { "piece": "back",  "contour": { "property": "boundary" },
+                "start": 0, "end": 0.7, "reversed": true }
+  }]
+}`,
+  { lang: 'jsonc', themes: { light: 'github-light', dark: 'github-dark' }, defaultColor: false },
+);
+
+const features = [
+  ['Pieces, not layers', 'Each piece holds one self-contained snapshot per size, with its own vertex pool. No string matching on DXF block names.'],
+  ['Curves stay curves', 'Contours are straight and cubic Bézier segments with SVG path semantics. Drawing a piece is one <code>&lt;path&gt;</code>.'],
+  ['Seams survive grading', 'Seams and topstitches are ranges of normalized arc length, so one definition applies to every size.'],
+  ['Validated', 'A JSON Schema plus a short list of semantic rules define a conformant document. No vendor dialects.'],
+];
+
+const homePage = layout({
+  title: 'Open Pattern Format (OPF) — an open format for 2D garment patterns',
+  description,
+  path: '',
+  body: `<main id="main">
+  <section class="hero">
+    <div class="hero-text">
+      <p class="eyebrow">Open Pattern Format · v${version}${status ? ` ${status.toLowerCase()}` : ''}</p>
+      <h1>The open format for garment patterns.</h1>
+      <p class="lede">OPF describes the pieces of a garment, every size they are graded into, and how they are sewn together, in one plain JSON document. A modern replacement for DXF with ASTM&nbsp;D6673 / AAMA&#8209;292 conventions.</p>
+      <p class="actions"><a class="button primary" href="${base}spec/">Read the spec</a><a class="button" href="${base}schema/opf.schema.json">JSON Schema</a></p>
+    </div>
+    <figure class="hero-figure">
+      ${renderExampleSvg(example)}
+      <figcaption>The <a href="${base}spec/#appendix-a-worked-example">worked example</a>: two pieces in sizes S and M (dashed), a side seam with matching notches, and a hem topstitch.</figcaption>
+    </figure>
+  </section>
+  <section class="features">
+    ${features.map(([h, p]) => `<div><h2>${h}</h2><p>${p}</p></div>`).join('\n    ')}
+  </section>
+  <section class="sample">
+    <div>
+      <h2>A document looks like this</h2>
+      <p>A style, its size run, and pieces whose geometry is indexed into a per-size vertex pool. Construction data such as seams sits at document level and refers to piece contours by normalized arc length.</p>
+      <p><a href="${base}spec/#4-document-structure">Document structure →</a></p>
+    </div>
+    ${snippet}
+  </section>
+</main>`,
+});
+
+const notFound = layout({
+  title: 'Not found — Open Pattern Format',
+  description,
+  path: '404',
+  body: `<main id="main" class="prose narrow"><h1>Page not found</h1><p><a href="${base}">Go to the home page</a> or <a href="${base}spec/">read the spec</a>.</p></main>`,
+});
+
+// ---------------------------------------------------------------- write
+
+rmSync(out, { recursive: true, force: true });
+mkdirSync(join(out, 'spec'), { recursive: true });
+mkdirSync(join(out, 'schema'), { recursive: true });
+writeFileSync(join(out, 'index.html'), homePage);
+writeFileSync(join(out, 'spec/index.html'), specPage);
+writeFileSync(join(out, '404.html'), notFound);
+writeFileSync(join(out, 'SPEC.md'), specSource);
+cpSync(join(root, 'site/public'), out, { recursive: true });
+cpSync(join(root, 'examples'), join(out, 'examples'), { recursive: true });
+const schemaText = JSON.stringify(schema, null, 2) + '\n';
+writeFileSync(join(out, 'schema/opf.schema.json'), schemaText);
+writeFileSync(join(out, `schema/opf-${version}.json`), schemaText);
+writeFileSync(join(out, '.nojekyll'), '');
+
+console.log(`Built ${readdirSync(out).length} entries into dist/ (base ${base}, OPF ${version})`);
