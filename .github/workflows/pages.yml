@@ -16,6 +16,9 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -30,8 +33,9 @@ jobs:
         uses: actions/configure-pages@v5
       - run: npm run build
         env:
-          # "/<repo>" for a project site, "" for a custom domain or a user/org site.
-          SITE_BASE: ${{ steps.pages.outputs.base_path || format('/{0}', github.event.repository.name) }}/
+          # From configure-pages: "/<repo>" for a project site, "" for a custom domain
+          # or a user/org site. Pull requests only build, under the project-site path.
+          SITE_BASE: ${{ github.event_name == 'pull_request' && format('/{0}', github.event.repository.name) || steps.pages.outputs.base_path }}/
       - if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v3
         with:

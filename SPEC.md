@@ -222,7 +222,7 @@ The order of contours in each array is significant: contour references (§7.2) a
 
 `turnPoints`, `curvePoints` and `drillHoles` are arrays of vertex indices.
 
-- **Turn points** are the corners of the boundary. Each turn point SHOULD be a vertex of `boundary`.
+- **Turn points** are the corners of the piece's contours: of the boundary, and also of sew lines, internal lines and other line properties. Each turn point SHOULD be a vertex of at least one contour of the snapshot.
 - **Curve points** are the points through which the designer's curves were drawn. They are kept so that consumers can re-fit curves to densified outlines (§6.3).
 - **Drill holes** mark positions to be drilled or punched through the fabric stack.
 
@@ -535,7 +535,14 @@ These items stay for a future version:
 - §7: Document-level `sewing`: assembly seams as pairs of normalized arc-length ranges on contour references, invariant under grading.
 - §8: Document-level `topstitching` and `topstitchStyles`.
 
-This edition of the 0.4.0 text also restructures the specification. It adds §2 (terminology), §3 (conventions), §10 (conformance rules that were implicit before) and §11 (versioning policy). It documents `topstitchStyles` fields that were in the schema only. None of this changes the set of conformant documents.
+This edition of the 0.4.0 text also restructures the specification. It adds §2 (terminology), §3 (conventions), §10 (conformance) and §11 (versioning policy), and documents the `topstitchStyles` fields that were in the schema only. Earlier drafts of 0.4.0 left some rules unstated. This edition makes them explicit:
+
+- §5.1, §10.2: every key of a piece's `sizes` MUST be a member of the document's `sizes`.
+- §5.3, §10.2: `vertices` MUST have an even number of elements, and vertex indices MUST be in range.
+- §8.2, §10.2: `topstitchStyles` ids MUST be unique, and every topstitch `style` MUST resolve to one of them.
+- §4.4: the sort order of the size run is a recommendation (SHOULD), and a producer MAY use a known order of non-numeric sizes. Earlier drafts described numeric-then-alphabetical sorting as the rule.
+
+Documents that the reference implementation writes already satisfy these rules.
 
 ---
 

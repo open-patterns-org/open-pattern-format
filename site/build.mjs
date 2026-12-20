@@ -76,7 +76,10 @@ function renderSpec(source) {
       const text = inline.children.map((c) => c.content).join('');
       const level = Number(t.tag.slice(1));
       if (level === 1) {
+        // The layout prints the title itself.
         title = text;
+        tokens.splice(i, 3);
+        i--;
         continue;
       }
       const id = slugify(text, seen);
