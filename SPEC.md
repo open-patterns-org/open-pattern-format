@@ -2,6 +2,8 @@
 
 **Version 0.5.0** — Draft
 
+**Authors:** [Kristian Sons](https://github.com/ksons), PixaScale GmbH
+
 OPF is an open format for *2D apparel patterns*: the cut pieces of a garment, the size run they are graded into, how the pieces are sewn together, and what each piece is. Pattern CAD systems, 3D garment tools, marker makers, web viewers, analysis pipelines and software agents can read and write it.
 
 The format is intentionally plain: a single JSON document, validated by a JSON Schema, with a shared vocabulary for its semantics. It has no binary encoding, no required SDK and no vendor extensions. If you can parse JSON, you can read OPF. If you can draw an SVG path, you can draw a pattern piece.
