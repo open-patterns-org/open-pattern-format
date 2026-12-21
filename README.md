@@ -2,8 +2,8 @@
 
 OPF is an open, JSON-based format for 2D apparel patterns: the pieces of a garment, every size they are graded into, how they are sewn together and what each piece is. It is an open replacement for DXF with the ASTM D6673 / AAMA-292 conventions, and a foundation for software agents that work on patterns.
 
-- **Specification:** [`SPEC.md`](SPEC.md) (version 0.5.0, draft)
-- **Taxonomy:** [`TAXONOMY.md`](TAXONOMY.md) (version 0.1.0, draft), the shared vocabulary for piece and garment classification
+- **Specification:** [`SPEC.md`](SPEC.md) (version 0.5.0)
+- **Taxonomy:** [`TAXONOMY.md`](TAXONOMY.md) (version 0.1.0), the shared vocabulary for piece and garment classification
 - **Roadmap:** [`ROADMAP.md`](ROADMAP.md)
 - **JSON Schema:** [`schema/opf.schema.json`](schema/opf.schema.json) (JSON Schema 2020-12)
 - **Example:** [`examples/minimal.opf.json`](examples/minimal.opf.json)

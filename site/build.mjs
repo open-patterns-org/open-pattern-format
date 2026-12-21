@@ -25,7 +25,8 @@ const specSource = readFileSync(join(root, 'SPEC.md'), 'utf8');
 const taxonomy = JSON.parse(readFileSync(join(root, 'taxonomy/opf-taxonomy.json'), 'utf8'));
 const example = JSON.parse(readFileSync(join(root, 'examples/minimal.opf.json'), 'utf8'));
 const version = specSource.match(/\*\*Version (\d+\.\d+\.\d+)\*\*/)?.[1] ?? pkg.version;
-const status = specSource.match(/\*\*Version [\d.]+\*\*\s*—\s*(\w+)/)?.[1] ?? '';
+const statusWord = specSource.match(/\*\*Version [\d.]+\*\*\s*—\s*(\w+)/)?.[1] ?? '';
+const status = statusWord === 'Released' ? '' : statusWord; // only show non-final states
 
 // ---------------------------------------------------------------- markdown
 

@@ -1,6 +1,6 @@
 # OPF Garment Taxonomy
 
-**Version 0.1.0** — Draft
+**Version 0.1.0** — Released 2026-12-21
 
 **Authors:** [Kristian Sons](https://github.com/ksons), PixaScale GmbH [![pixascale.com](site/public/external-link.svg)](https://pixascale.com "pixascale.com")
 

@@ -6,11 +6,13 @@ The direction: OPF is an exchange format for patterns, and the foundation for so
 
 ## Format
 
+Versions before 0.5.0 were internal drafts. 0.5.0 is the first public release.
+
 | Version | Status | Theme | Content |
 | ------- | ------ | ----- | ------- |
-| 0.1.0 – 0.3.0 | released | Geometry | DXF transcription, then per-size snapshots with vertex pools, closed boundaries, `lines`/`cubic` contours, notches, all ASTM layers. |
-| 0.4.0 | released | Construction | `piece.id`; `sewing` as size-independent contour ranges; `topstitching`, `topstitchStyles`. |
-| **0.5.0** | **draft** | **Semantics** | `garments`; piece and garment `classification` with `source` and `confidence`; `taxonomy` version; the OPF Garment Taxonomy as a separate document. Provenance of seams, so that seams reconstructed by a model are marked as such. Counter-clockwise boundaries and a defined sign for topstitch offsets. |
+| 0.1.0 – 0.3.0 | internal | Geometry | DXF transcription, then per-size snapshots with vertex pools, closed boundaries, `lines`/`cubic` contours, notches, all ASTM layers. |
+| 0.4.0 | internal | Construction | `piece.id`; `sewing` as size-independent contour ranges; `topstitching`, `topstitchStyles`. |
+| **0.5.0** | **released** | **Semantics** | `garments`; piece and garment `classification` with `source` and `confidence`; `taxonomy` version; the OPF Garment Taxonomy as a separate document. Provenance of seams, so that seams reconstructed by a model are marked as such. Counter-clockwise boundaries and a defined sign for topstitch offsets. |
 | 0.6.0 | planned | Named edges | Names for contour ranges (armhole, neckline, hem, waist, leg opening, center front), as normalized ranges like seam sides, with `source` like classifications. Most are derivable: the range of a body panel sewn to a sleeve cap is its armhole. Edges are what edit instructions name. |
 | 0.7.0 | planned | Measurements | Points of measure: garment measurements between landmarks (chest width, sleeve length, …) per size, with tolerances. They let a person or an agent state and verify a change in garment terms. |
 | 0.8.0 | planned | Grading | A `grading` block: base snapshot plus per-vertex offsets, or grade rules at grade points, with materialized snapshots as a derived form. Size system and body measurements of the size run. |
@@ -31,7 +33,7 @@ The order of 0.6 to 0.10 follows what agents and their users need first. It may 
 
 | Version | Status | Content |
 | ------- | ------ | ------- |
-| **0.1.0** | **draft** | 10 piece groups, 40 roles, 6 piece attributes, garment category and 11 garment attributes. Derived from a labelling vocabulary for a sportswear corpus; 389 hand-labelled pieces of 18 styles fit it unchanged. |
+| **0.1.0** | **released** | 10 piece groups, 40 roles, 6 piece attributes, garment category and 11 garment attributes. Derived from a labelling vocabulary for a sportswear corpus; 389 hand-labelled pieces of 18 styles fit it unchanged. |
 | 0.2.0 | planned | Edge names, for format 0.6.0. |
 | later | open | Collar types; more categories and roles as tailored, formal and lingerie garments are classified. |
 | 1.0.0 | goal | Stable ids, evaluated across brands and categories. |

@@ -1,6 +1,6 @@
 # Open Pattern Format (OPF)
 
-**Version 0.5.0** — Draft
+**Version 0.5.0** — Released 2026-12-21
 
 **Authors:** [Kristian Sons](https://github.com/ksons), PixaScale GmbH [![pixascale.com](site/public/external-link.svg)](https://pixascale.com "pixascale.com")
 
@@ -679,7 +679,7 @@ The taxonomy follows the same rules, with its own version number. Adding a group
 
 ### 12.1 Documents from earlier versions
 
-0.5.0 is additive over 0.4.0. A consumer of 0.5.0 SHOULD also read 0.4.0 documents, which have no `taxonomy`, `garments` or `classification`. A 0.4.0 document becomes a conformant 0.5.0 document when its `version` is changed to `"0.5.0"`.
+Versions before 0.5.0 were internal drafts and were not published. 0.5.0 is additive over 0.4.0, the last of them, for which documents exist. A consumer of 0.5.0 SHOULD also read 0.4.0 documents, which have no `taxonomy`, `garments` or `classification`. A 0.4.0 document becomes a conformant 0.5.0 document when its `version` is changed to `"0.5.0"`.
 
 ### 12.2 Considered and deferred
 
@@ -913,8 +913,8 @@ Named edges and points of measure (§12.2) will let instructions and reports ref
 
 ## Appendix D: Version history *(informative)*
 
-- **0.5.0** — Semantics, additive (§13): `garments`, piece and garment `classification`, and the `taxonomy` version, with the OPF Garment Taxonomy published separately. Provenance of seams. Boundary direction and the sign of topstitch offsets defined. Motivation extended to software agents.
-- **0.4.0** — Construction data, additive: optional `piece.id`; document-level `sewing`, `topstitching` and `topstitchStyles`. Sourced from garment CAD and 3D tools. Its final text added terminology, conformance and versioning sections, and made explicit that piece sizes must be in the size run, `vertices` has even length, vertex indices are in range, and topstitch styles resolve.
-- **0.3.0** — Inverted nesting: pieces hold self-contained per-size snapshots with local vertex pools. The boundary is chained into a single closed contour. Contours with `lines` and `cubic` segments (SVG path semantics). Singular `grainLine` and `mirrorLine`. Notch objects. Point layers as vertex index arrays. Optional `qualityValidation`. Sparse size runs.
-- **0.2.0** — `version` field. `unit` as `"mm"` or `"inch"`. Annotation arrays. All ASTM layers, including sew lines, cutouts, notch types and quality validation.
-- **0.1.0** (implicit) — Direct DXF transcription: per-layer shape collections keyed by size, numeric units, a single raw annotation.
+- **0.5.0** — First public release. Semantics, additive (§13): `garments`, piece and garment `classification`, and the `taxonomy` version, with the OPF Garment Taxonomy published separately. Provenance of seams. Boundary direction and the sign of topstitch offsets defined. Motivation extended to software agents.
+- **0.4.0** — Internal draft. Construction data, additive: optional `piece.id`; document-level `sewing`, `topstitching` and `topstitchStyles`. Sourced from garment CAD and 3D tools. Its final text added terminology, conformance and versioning sections, and made explicit that piece sizes must be in the size run, `vertices` has even length, vertex indices are in range, and topstitch styles resolve.
+- **0.3.0** — Internal draft. Inverted nesting: pieces hold self-contained per-size snapshots with local vertex pools. The boundary is chained into a single closed contour. Contours with `lines` and `cubic` segments (SVG path semantics). Singular `grainLine` and `mirrorLine`. Notch objects. Point layers as vertex index arrays. Optional `qualityValidation`. Sparse size runs.
+- **0.2.0** — Internal draft. `version` field. `unit` as `"mm"` or `"inch"`. Annotation arrays. All ASTM layers, including sew lines, cutouts, notch types and quality validation.
+- **0.1.0** (implicit) — Internal draft. Direct DXF transcription: per-layer shape collections keyed by size, numeric units, a single raw annotation.
