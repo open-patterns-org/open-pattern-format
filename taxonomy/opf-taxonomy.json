@@ -1,0 +1,708 @@
+{
+  "$id": "https://open-patterns.org/taxonomy/opf-taxonomy-0.1.0.json",
+  "title": "OPF Garment Taxonomy",
+  "version": "0.1.0",
+  "description": "Shared vocabulary for the classification of OPF pieces and garments. See TAXONOMY.md.",
+  "pieceGroups": [
+    {
+      "id": "body",
+      "label": "Body",
+      "definition": "Main shell pieces of torso, skirt and trouser legs (front, back, side panels).",
+      "roles": [
+        {
+          "id": "panel",
+          "label": "Panel",
+          "definition": "Main body piece: front, back, side panel, trouser leg, skirt panel. Also contrast strips or inserts along a body seam (e.g. strips in a raglan seam): assign them to the side they continue into. Use region/position attributes for where."
+        },
+        {
+          "id": "yoke",
+          "label": "Yoke",
+          "definition": "Shaped panel across shoulders, back or hips that a lower panel is sewn to. If the panels continue underneath it (it is sewn on top of them), it is an overlay: trim/applique, region shoulder."
+        },
+        {
+          "id": "gusset",
+          "label": "Gusset",
+          "definition": "Piece inserted where seams meet, to add room for movement: crotch, underarm. Length does not decide: a strip that fills the crotch and runs down the inner legs (knee to knee) is still a gusset (region crotch). A piece that only runs along one seam, such as underarm to hem, is a side panel (body/panel, position side). Not a hood centre strip (use hood/hood-center)."
+        },
+        {
+          "id": "godet",
+          "label": "Godet",
+          "definition": "Triangular flare inserted into a slit or seam, usually at a hem."
+        }
+      ]
+    },
+    {
+      "id": "sleeve",
+      "label": "Sleeve",
+      "definition": "Pieces that cover the arm, including raglan and two-piece sleeves.",
+      "roles": [
+        {
+          "id": "sleeve",
+          "label": "Sleeve",
+          "definition": "One-piece sleeve (set-in, raglan, dropped shoulder). A sleeve cut into sections is still 'sleeve' for every section: raglan halves split along the overarm (position front/back); a sleeve split crosswise into a shoulder section and a lower sleeve (level upper/lower, region shoulder/arm); a saddle strap cut as a separate piece (region shoulder). The seams decide, not the cap: when the lengthwise seams run along the back of the arm and the inner arm (one piece over the top and front of the arm, one over the back and underarm), it is a two-piece sleeve (sleeve-upper/sleeve-under), set-in or raglan."
+        },
+        {
+          "id": "sleeve-upper",
+          "label": "Top sleeve",
+          "definition": "Larger, outer piece of a two-piece sleeve: covers the top and front of the arm; the seams to the under sleeve run along the back of the arm and the inner arm. Set-in (tailored) or raglan; a raglan top sleeve reaches the neckline. Not a raglan half split along the overarm (sleeve/sleeve, position front/back)."
+        },
+        {
+          "id": "sleeve-under",
+          "label": "Under sleeve",
+          "definition": "Smaller, inner piece of a two-piece sleeve, facing the body: covers the back of the arm and the underarm. Set-in or raglan; a raglan under sleeve may end at the underarm, joining the body pieces there."
+        }
+      ]
+    },
+    {
+      "id": "collar",
+      "label": "Collar",
+      "definition": "Shaped pieces that stand or fall at the neckline. A straight rib band is a band/neckband, not a collar.",
+      "roles": [
+        {
+          "id": "collar",
+          "label": "Collar / top collar",
+          "definition": "Visible collar ply, or a one-piece collar (shirt, polo, mandarin, sailor)."
+        },
+        {
+          "id": "undercollar",
+          "label": "Undercollar",
+          "definition": "Hidden ply under the top collar; usually the one sewn to the neckline in tailored garments."
+        },
+        {
+          "id": "collar-stand",
+          "label": "Collar stand",
+          "definition": "Narrow band between neckline and collar fall (shirt collar stand), separate piece."
+        }
+      ]
+    },
+    {
+      "id": "hood",
+      "label": "Hood",
+      "definition": "Pieces of a hood. Hood lining: same roles with layer=lining.",
+      "roles": [
+        {
+          "id": "hood-side",
+          "label": "Hood side",
+          "definition": "Left or right side of a two- or three-piece hood (side=left/right), or a one-piece hood (side=center)."
+        },
+        {
+          "id": "hood-center",
+          "label": "Hood centre panel",
+          "definition": "Centre strip or gusset running from forehead to nape between the hood sides."
+        },
+        {
+          "id": "hood-peak",
+          "label": "Hood peak / visor",
+          "definition": "Brim or visor piece at the hood opening."
+        }
+      ]
+    },
+    {
+      "id": "band",
+      "label": "Band",
+      "definition": "Bands that finish an opening, usually folded and often rib. Role is decided by the opening it finishes.",
+      "roles": [
+        {
+          "id": "neckband",
+          "label": "Neckband",
+          "definition": "Band finishing the neckline (rib crew neck, mock neck band)."
+        },
+        {
+          "id": "cuff",
+          "label": "Cuff",
+          "definition": "Band or folded piece finishing a sleeve end or trouser leg end (rib cuff, shirt cuff, ankle cuff). Construction details such as a thumbhole are not classified."
+        },
+        {
+          "id": "waistband",
+          "label": "Waistband",
+          "definition": "Band at the waist of trousers, shorts or skirts, incl. elasticated/drawcord waistbands."
+        },
+        {
+          "id": "hem-band",
+          "label": "Hem band",
+          "definition": "Band finishing the bottom hem of a top (rib welt of a sweatshirt or bomber)."
+        },
+        {
+          "id": "armhole-band",
+          "label": "Armhole band",
+          "definition": "Band finishing a sleeveless armhole."
+        }
+      ]
+    },
+    {
+      "id": "pocket",
+      "label": "Pocket",
+      "definition": "Everything belonging to a pocket.",
+      "roles": [
+        {
+          "id": "patch-pocket",
+          "label": "Patch pocket",
+          "definition": "Pocket sewn on the outside of a panel along most of its outline (incl. kangaroo pocket)."
+        },
+        {
+          "id": "pocket-bag",
+          "label": "Pocket bag",
+          "definition": "Inside bag ply of a side-seam, slash or welt pocket."
+        },
+        {
+          "id": "pocket-facing",
+          "label": "Pocket facing",
+          "definition": "Self-fabric piece facing the pocket opening, sewn onto the bag so the lining doesn't show."
+        },
+        {
+          "id": "pocket-flap",
+          "label": "Pocket flap",
+          "definition": "Flap covering a pocket opening."
+        },
+        {
+          "id": "welt",
+          "label": "Welt / jetting",
+          "definition": "Strip finishing a welt or jetted pocket opening."
+        }
+      ]
+    },
+    {
+      "id": "finishing",
+      "label": "Finishing",
+      "definition": "Pieces that finish an edge from the inside or wrap it.",
+      "roles": [
+        {
+          "id": "facing",
+          "label": "Facing",
+          "definition": "Piece shaped like the edge it finishes, turned to the inside (front, neck, armhole, hem facing)."
+        },
+        {
+          "id": "binding",
+          "label": "Binding",
+          "definition": "Narrow strip wrapped around a raw edge, visible on both sides."
+        },
+        {
+          "id": "casing",
+          "label": "Casing / tunnel",
+          "definition": "Channel carrying a drawcord or elastic, as a separate piece."
+        }
+      ]
+    },
+    {
+      "id": "closure",
+      "label": "Closure",
+      "definition": "Pieces that build an opening and its fastening.",
+      "roles": [
+        {
+          "id": "placket",
+          "label": "Placket",
+          "definition": "Strip forming a buttoned or zipped opening (polo/shirt placket, sleeve placket)."
+        },
+        {
+          "id": "fly",
+          "label": "Fly",
+          "definition": "Fly facing or fly shield of a trouser front opening."
+        },
+        {
+          "id": "zip-guard",
+          "label": "Zip guard",
+          "definition": "Flap or strip behind or over a zip, incl. chin guard / zip garage."
+        }
+      ]
+    },
+    {
+      "id": "trim",
+      "label": "Trim",
+      "definition": "Fabric pieces added to a garment but not part of its shell.",
+      "roles": [
+        {
+          "id": "label",
+          "label": "Label",
+          "definition": "Brand, care or size label."
+        },
+        {
+          "id": "applique",
+          "label": "Appliqué / overlay",
+          "definition": "Piece sewn on top of a shell that is complete underneath, decorative or reinforcing, of any size: badge, elbow or forearm patch, a shoulder overlay that looks like a yoke. Use region/position for where (e.g. region shoulder, region arm position back), layer shell. A patch with an opening is a pocket (pocket/patch-pocket)."
+        },
+        {
+          "id": "strap",
+          "label": "Strap / tab / loop",
+          "definition": "Strap, tab, belt loop or hanger loop."
+        },
+        {
+          "id": "shoulder-pad",
+          "label": "Shoulder pad",
+          "definition": "Pad shaping the shoulder."
+        },
+        {
+          "id": "sleeve-head",
+          "label": "Sleeve head",
+          "definition": "Wadding strip supporting the sleeve cap."
+        }
+      ]
+    },
+    {
+      "id": "notion",
+      "label": "Notion",
+      "definition": "Non-fabric components (zips, cords, tapes, lace) that authoring tools represent as pattern pieces, usually thin strips.",
+      "roles": [
+        {
+          "id": "zipper-tape",
+          "label": "Zipper tape",
+          "definition": "Zip tape carrier strip."
+        },
+        {
+          "id": "drawcord",
+          "label": "Drawcord",
+          "definition": "Cord, drawstring."
+        },
+        {
+          "id": "elastic",
+          "label": "Elastic",
+          "definition": "Elastic tape."
+        },
+        {
+          "id": "tape",
+          "label": "Tape",
+          "definition": "Neck tape, seam tape, reinforcement tape."
+        },
+        {
+          "id": "piping",
+          "label": "Piping",
+          "definition": "Corded strip inserted into a seam."
+        },
+        {
+          "id": "lace",
+          "label": "Lace",
+          "definition": "Lace trim."
+        }
+      ]
+    }
+  ],
+  "pieceAttributes": {
+    "side": {
+      "definition": "Which half of the body the piece is on, as worn.",
+      "values": [
+        {
+          "id": "left",
+          "definition": "Wearer's left."
+        },
+        {
+          "id": "right",
+          "definition": "Wearer's right."
+        },
+        {
+          "id": "center",
+          "definition": "Straddles the centre line (cut on fold or one piece across CF/CB), or a single centred piece."
+        }
+      ]
+    },
+    "position": {
+      "definition": "Where on the circumference of its region the piece sits.",
+      "values": [
+        {
+          "id": "front",
+          "definition": "Front of the body / limb."
+        },
+        {
+          "id": "back",
+          "definition": "Back of the body / limb."
+        },
+        {
+          "id": "side",
+          "definition": "Side panel between front and back."
+        },
+        {
+          "id": "around",
+          "definition": "Wraps all the way round (tube bands, one-piece legs, side-seamless bodies)."
+        }
+      ]
+    },
+    "region": {
+      "definition": "Body region the piece covers when worn.",
+      "values": [
+        {
+          "id": "head"
+        },
+        {
+          "id": "neck"
+        },
+        {
+          "id": "shoulder"
+        },
+        {
+          "id": "torso"
+        },
+        {
+          "id": "waist"
+        },
+        {
+          "id": "arm"
+        },
+        {
+          "id": "wrist"
+        },
+        {
+          "id": "crotch"
+        },
+        {
+          "id": "leg"
+        },
+        {
+          "id": "ankle"
+        }
+      ]
+    },
+    "level": {
+      "definition": "Vertical split within the region, for pieces cut into stacked sections (yoke over panel, upper/lower leg, colour-blocked sleeve). Omit when the piece spans the whole region.",
+      "values": [
+        {
+          "id": "upper"
+        },
+        {
+          "id": "middle"
+        },
+        {
+          "id": "lower"
+        }
+      ]
+    },
+    "layer": {
+      "definition": "Construction layer, outermost first. Facing is a role (finishing/facing), not a layer.",
+      "values": [
+        {
+          "id": "shell",
+          "definition": "Outer, visible fabric."
+        },
+        {
+          "id": "lining",
+          "definition": "Inner lining, incl. mesh linings."
+        },
+        {
+          "id": "insulation",
+          "definition": "Padding / wadding layer (puffer, quilted)."
+        },
+        {
+          "id": "interlining",
+          "definition": "Fusible or sew-in interfacing that stiffens another piece."
+        }
+      ]
+    },
+    "fabric": {
+      "definition": "Fabric class of the piece.",
+      "values": [
+        {
+          "id": "woven"
+        },
+        {
+          "id": "knit",
+          "definition": "Jersey, fleece, interlock."
+        },
+        {
+          "id": "rib",
+          "definition": "Rib knit (bands)."
+        },
+        {
+          "id": "mesh"
+        },
+        {
+          "id": "nonwoven",
+          "definition": "Wadding, fusible, felt."
+        },
+        {
+          "id": "other"
+        }
+      ]
+    }
+  },
+  "garmentCategory": {
+    "definition": "What the garment is, by body coverage. Lengths are separate attributes (sleeveLength, legLength).",
+    "values": [
+      {
+        "id": "top",
+        "definition": "Upper-body garment worn as a base or mid layer: tee, polo, sweatshirt, pullover hoodie, tank top, shirt."
+      },
+      {
+        "id": "outerwear",
+        "definition": "Upper-body garment worn over a top: jacket, coat, windbreaker, track jacket, full-zip hoodie."
+      },
+      {
+        "id": "vest",
+        "definition": "Sleeveless outer layer: gilet, padded or tailored vest. A sleeveless tank top is a top."
+      },
+      {
+        "id": "dress",
+        "definition": "One piece covering torso and legs as a skirt."
+      },
+      {
+        "id": "jumpsuit",
+        "definition": "One piece covering torso and both legs: jumpsuit, overall, bodysuit with legs."
+      },
+      {
+        "id": "trousers",
+        "definition": "Any two-legged bottom: trousers, track pants, shorts, tights, leggings."
+      },
+      {
+        "id": "skirt",
+        "definition": "Unbifurcated bottom."
+      },
+      {
+        "id": "swimwear",
+        "definition": "Swimsuit, bikini, swim shorts, rash guard worn for swimming."
+      },
+      {
+        "id": "underwear",
+        "definition": "Bra, briefs, undershirt, base layer worn under clothing. A sports bra worn as an outer layer is a top."
+      },
+      {
+        "id": "other",
+        "definition": "Accessories and anything else. A set lists each of its garments with its own category."
+      }
+    ]
+  },
+  "garmentAttributes": {
+    "gender": {
+      "definition": "Intended wearer, as stated for the product. It cannot be judged reliably from the pattern alone.",
+      "values": [
+        {
+          "id": "male"
+        },
+        {
+          "id": "female"
+        },
+        {
+          "id": "unisex"
+        }
+      ]
+    },
+    "ageGroup": {
+      "definition": "Intended wearer's age group, defined by body height as children's size systems do (e.g. EN 13402).",
+      "values": [
+        {
+          "id": "adult",
+          "definition": "Adult sizes (including teen sizes above 176 cm)."
+        },
+        {
+          "id": "junior",
+          "definition": "Body height about 128-176 cm (roughly 8-16 years)."
+        },
+        {
+          "id": "kids",
+          "definition": "Body height about 104-128 cm (roughly 4-8 years)."
+        },
+        {
+          "id": "infant",
+          "definition": "Body height below 104 cm (roughly 0-4 years)."
+        }
+      ]
+    },
+    "sleeveLength": {
+      "definition": "Where the sleeve ends (garments with sleeves; leave blank otherwise).",
+      "values": [
+        {
+          "id": "short",
+          "definition": "Above the elbow (incl. cap sleeves)."
+        },
+        {
+          "id": "elbow",
+          "definition": "Around the elbow."
+        },
+        {
+          "id": "three-quarter",
+          "definition": "Between elbow and wrist."
+        },
+        {
+          "id": "long",
+          "definition": "To the wrist or beyond."
+        }
+      ]
+    },
+    "legLength": {
+      "definition": "Where the leg or hem ends: trousers, skirts, dresses, jumpsuits.",
+      "values": [
+        {
+          "id": "above-knee",
+          "definition": "Shorts, mini."
+        },
+        {
+          "id": "knee",
+          "definition": "Around the knee: knee shorts, knee-length skirt."
+        },
+        {
+          "id": "calf",
+          "definition": "Between knee and ankle: capri, 3/4 and 7/8 tights, midi."
+        },
+        {
+          "id": "ankle",
+          "definition": "To the ankle or floor: full-length trousers, maxi."
+        }
+      ]
+    },
+    "legShape": {
+      "definition": "Silhouette of the leg from knee to hem, for two-legged bottoms whose legs reach below the knee. Leave blank for tops and when legLength is above-knee (shorts). Independent of fit: a regular-fit pant can be tapered.",
+      "values": [
+        {
+          "id": "straight",
+          "definition": "About the same width from knee to hem."
+        },
+        {
+          "id": "tapered",
+          "definition": "Narrows clearly towards the hem (joggers, tapered chinos, skinny)."
+        },
+        {
+          "id": "wide",
+          "definition": "Wide from hip to hem without narrowing (wide-leg, palazzo, baggy)."
+        },
+        {
+          "id": "flared",
+          "definition": "Widens below the knee (bootcut, flare)."
+        }
+      ]
+    },
+    "fit": {
+      "definition": "Ease of the whole garment relative to the body.",
+      "values": [
+        {
+          "id": "body-skimming",
+          "definition": "Zero or negative ease: tights, compression, leggings."
+        },
+        {
+          "id": "fitted",
+          "definition": "Close to the body with small ease: slim tee, fitted jacket."
+        },
+        {
+          "id": "regular",
+          "definition": "Standard ease."
+        },
+        {
+          "id": "loose",
+          "definition": "Generous ease: relaxed fit, overgarments."
+        },
+        {
+          "id": "oversized",
+          "definition": "Deliberately larger than the body: dropped shoulders, boxy."
+        }
+      ]
+    },
+    "sleeveConstruction": {
+      "definition": "How the sleeves join the body (tops only). When the two sleeves differ, describe the left one. Overlays sewn on top of the shell (trim/applique) do not count: a shoulder overlay reaching the neckline does not make set-in sleeves raglan.",
+      "values": [
+        {
+          "id": "set-in",
+          "definition": "Sleeve sewn into an armhole at the shoulder point."
+        },
+        {
+          "id": "raglan",
+          "definition": "The body has no armhole: the sleeve-to-body seam runs diagonally from the underarm to the neckline, so the sleeve (or its shoulder section) reaches the neckline or collar. Still raglan when the sleeve is split crosswise or the raglan seam carries an inserted strip."
+        },
+        {
+          "id": "drop-shoulder",
+          "definition": "Set-in style, but the armhole seam sits down on the upper arm (extended shoulder)."
+        },
+        {
+          "id": "saddle",
+          "definition": "Sleeve has a strap that runs along the shoulder to the neckline, square to the shoulder seam. Saddle whether the strap is cut in one with the sleeve or as a separate piece."
+        },
+        {
+          "id": "kimono",
+          "definition": "Sleeve cut in one with the body: kimono, dolman, batwing. No separate sleeve piece (an underarm gusset is allowed)."
+        },
+        {
+          "id": "sleeveless",
+          "definition": "No sleeves: vest, tank top."
+        }
+      ]
+    },
+    "opening": {
+      "definition": "Main opening used to put the garment on.",
+      "values": [
+        {
+          "id": "full-zip",
+          "definition": "Zip along the full centre front."
+        },
+        {
+          "id": "half-zip",
+          "definition": "Partial zip from the neckline (half or quarter zip)."
+        },
+        {
+          "id": "buttoned",
+          "definition": "Buttons, snaps or poppers along the front."
+        },
+        {
+          "id": "fly",
+          "definition": "Trouser/short front fly (zip or buttons)."
+        },
+        {
+          "id": "pullover",
+          "definition": "No front opening: pulled over the head or on at the waist (incl. elastic waist bottoms)."
+        },
+        {
+          "id": "other",
+          "definition": "Wrap, side zip, back zip and other openings."
+        }
+      ]
+    },
+    "neckline": {
+      "definition": "What finishes the neckline (tops only; leave blank for bottoms). Hood with a separate stand collar: pick hood.",
+      "values": [
+        {
+          "id": "crew",
+          "definition": "Round neckline, usually with a rib neckband."
+        },
+        {
+          "id": "scoop",
+          "definition": "Wide/low round neckline."
+        },
+        {
+          "id": "v-neck",
+          "definition": "V-shaped neckline."
+        },
+        {
+          "id": "stand",
+          "definition": "Collar standing up from the neckline without a fall: stand, mandarin, mock neck, funnel."
+        },
+        {
+          "id": "polo",
+          "definition": "Polo or shirt collar that folds over (stand + fall), often with a placket."
+        },
+        {
+          "id": "lapel",
+          "definition": "Tailored collar with revers (notched, shawl)."
+        },
+        {
+          "id": "hood",
+          "definition": "Hood attached at the neckline."
+        },
+        {
+          "id": "none",
+          "definition": "Raw, faced or bound neckline with no band or collar (e.g. boat neck, bound edge)."
+        }
+      ]
+    },
+    "lined": {
+      "definition": "Whether the garment has a lining layer (pieces with layer=lining).",
+      "values": [
+        {
+          "id": "unlined"
+        },
+        {
+          "id": "partial",
+          "definition": "Lined in part: body only, mesh lining, half back, pockets/yoke excluded."
+        },
+        {
+          "id": "full",
+          "definition": "Body and sleeves (or legs) lined."
+        }
+      ]
+    },
+    "purpose": {
+      "definition": "Why the garment is in the document. Absent means product.",
+      "values": [
+        {
+          "id": "product",
+          "definition": "The garment being developed or sold; every garment of a set is product."
+        },
+        {
+          "id": "styling",
+          "definition": "Included only to present the product, e.g. an undershirt under a jacket. Classifying its pieces is optional."
+        }
+      ]
+    }
+  }
+}

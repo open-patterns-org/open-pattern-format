@@ -1,5 +1,5 @@
 {
-  "version": "0.4.0",
+  "version": "0.5.0",
   "asset": {
     "authoringTool": "Hand-written",
     "authoringToolVersion": "",
@@ -10,10 +10,29 @@
   },
   "style": { "name": "OPF-EXAMPLE-01", "baseSize": "S" },
   "sizes": ["S", "M"],
+  "taxonomy": "0.1.0",
+  "garments": [
+    {
+      "id": "top",
+      "name": "Sleeveless top",
+      "classification": {
+        "category": "top",
+        "attributes": { "fit": "regular", "sleeveConstruction": "sleeveless", "opening": "pullover" },
+        "source": "authored"
+      }
+    }
+  ],
   "pieces": [
     {
       "id": "front",
       "name": "FRONT",
+      "garment": "top",
+      "classification": {
+        "group": "body",
+        "role": "panel",
+        "attributes": { "position": "front", "side": "center", "region": "torso", "layer": "shell" },
+        "source": "authored"
+      },
       "sizes": {
         "S": {
           "vertices": [0, 0, 400, 0, 400, 300, 400, 600, 0, 600, 200, 50, 200, 550],
@@ -52,6 +71,14 @@
     {
       "id": "back",
       "name": "BACK",
+      "garment": "top",
+      "classification": {
+        "group": "body",
+        "role": "panel",
+        "attributes": { "position": "back" },
+        "source": "inferred",
+        "confidence": 0.9
+      },
       "sizes": {
         "S": {
           "vertices": [500, 0, 900, 0, 900, 600, 500, 600, 500, 300, 700, 50, 700, 550],

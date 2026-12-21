@@ -1,18 +1,20 @@
 # Open Pattern Format (OPF)
 
-**Version 0.4.0** — Draft
+**Version 0.5.0** — Draft
 
-OPF is an open interchange format for *2D apparel patterns*: the cut pieces of a garment, the size run they are graded into, and how the pieces are sewn together. Pattern CAD systems, 3D garment tools, marker makers, web viewers and analysis pipelines can read it.
+OPF is an open format for *2D apparel patterns*: the cut pieces of a garment, the size run they are graded into, how the pieces are sewn together, and what each piece is. Pattern CAD systems, 3D garment tools, marker makers, web viewers, analysis pipelines and software agents can read and write it.
 
-The format is intentionally plain: a single JSON document, validated by a JSON Schema. It has no binary encoding, no required SDK and no vendor extensions. If you can parse JSON, you can read OPF. If you can draw an SVG path, you can draw a pattern piece.
+The format is intentionally plain: a single JSON document, validated by a JSON Schema, with a shared vocabulary for its semantics. It has no binary encoding, no required SDK and no vendor extensions. If you can parse JSON, you can read OPF. If you can draw an SVG path, you can draw a pattern piece.
 
-This document is self-contained. It specifies all that is necessary to produce and consume OPF 0.4.0. The machine-readable definition is the JSON Schema in [`schema/opf.schema.json`](schema/opf.schema.json). §12 summarizes the changes from 0.3.0, and Appendix C lists the history of earlier versions.
+This document is self-contained. It specifies all that is necessary to produce and consume OPF 0.5.0. The machine-readable definition is the JSON Schema in [`schema/opf.schema.json`](schema/opf.schema.json). The vocabulary for classification is the OPF Garment Taxonomy in [`TAXONOMY.md`](TAXONOMY.md), versioned separately. §13 summarizes the changes from 0.4.0, Appendix D lists the history of earlier versions, and [`ROADMAP.md`](ROADMAP.md) describes the planned versions.
 
 ---
 
 ## 1. Motivation
 
-The industry-standard exchange path for graded patterns is DXF, following the ASTM D6673 / AAMA-292 layer conventions. That approach has structural problems:
+Pattern data has two problems today: it does not travel well between tools, and software cannot tell what it means.
+
+**Exchange.** The industry-standard exchange path for graded patterns is DXF, following the ASTM D6673 / AAMA-292 layer conventions. That approach has structural problems:
 
 - **Semantics by convention.** DXF knows nothing about patterns. Meaning is encoded in numbered layers (layer 4 = notches, layer 7 = grain line, …) and in free-text key/value pairs (`Piece Name: FRONT`). Nothing is validated, and every CAD vendor interprets the conventions slightly differently.
 - **No structure.** A graded style is a flat list of DXF blocks: one block per piece *and* size. The piece/size relationship must be reconstructed by string matching on embedded text entities. The piece outline arrives as an unordered bag of polyline fragments.
@@ -20,30 +22,44 @@ The industry-standard exchange path for graded patterns is DXF, following the AS
 - **No construction data.** Which edges are sewn to which cannot be expressed at all, so every 3D or costing tool reconstructs it by hand.
 - **Hard to consume.** Web and 3D applications need a full DXF parser and knowledge of the ASTM conventions before they can draw a single piece.
 
-OPF makes the pattern domain model explicit, validatable and directly consumable by web tooling.
+**Understanding.** Software agents built on large language models have started to operate CAD systems. In mechanical CAD, vendors expose their modelers to agents, and research has moved from generating parts to making agents reliable: working on a persistent, validated document instead of raw code, and checking that a reported success is a real one. Pattern making has not followed. Research systems generate and edit sewing patterns from text and images, but each invents its own representation and its own piece labels, and none connects to the CAD systems that produce industrial patterns.
+
+An agent asked to *lengthen the sleeves by 2 cm* or *add a hood* needs four things:
+
+1. A pattern it can read and write without a vendor SDK.
+2. Names for what things are: which piece is a sleeve, which garment it belongs to.
+3. A way to check that its result is still a valid pattern.
+4. A way to describe what it changed.
+
+DXF provides none of them. OPF provides the first three directly, and its stable identifiers and size-independent ranges make the fourth a matter of tooling (Appendix C). An open, shared foundation lets agents, tools and CAD systems from different vendors work on the same pattern.
 
 ### Goals
 
-1. Define a format that **producers** (pattern CAD exports, 3D garment tools, converters) can write without loss of the information that ASTM DXF carries.
-2. Make that format directly usable by **consumers** (viewers, 3D simulators, nesting and costing tools, diff and analysis tools) with nothing more than a JSON parser.
+1. Define a format that **producers** (pattern CAD exports, 3D garment tools, converters, agents) can write without loss of the information that ASTM DXF carries.
+2. Make that format directly usable by **consumers** (viewers, 3D simulators, nesting and costing tools, analysis tools, agents) with nothing more than a JSON parser.
 3. Express **construction data** (seams and topstitching) in a way that is independent of the size: one definition applies to every graded size.
-4. Be **validatable**: a JSON Schema catches structural errors before a document leaves the producer.
+4. Give pieces and garments **semantics** from a shared vocabulary, with explicit provenance, so that a consumer knows what a piece is and how far to trust that statement.
+5. Be **verifiable**: a JSON Schema and a short list of semantic rules decide whether a document is conformant, so that any tool or agent can check a document after every change.
+6. Keep **references stable**: identifiers and normalized contour ranges stay valid across sizes and across edits that do not remove what they refer to.
 
 ### Non-goals
 
+- Define a parametric design language. OPF records the pattern as drafted, not the program or rules that produced it. Parametric systems can export their results to OPF.
 - Define marker making, nesting or piece placement on fabric.
 - Define materials, colorways, fabric physics or 3D simulation parameters.
-- Define a fixed taxonomy of piece types (front, sleeve, collar, …).
-- Replace the native file formats of CAD systems. OPF is an *exchange* format.
+- Embed the classification vocabulary in the format. The taxonomy is a separate document with its own version (§9.4), so that it can grow without a new format version.
+- Replace the native file formats of CAD systems. OPF is an *exchange* and *working* format.
 
 ---
 
 ## 2. Terminology
 
 - **Document**: One OPF JSON value that describes one style. The unit of exchange.
-- **Producer**: A program that writes OPF documents.
-- **Consumer**: A program that reads OPF documents.
-- **Style**: A garment design with one size run. A document describes exactly one style.
+- **Producer**: A program, or an agent, that writes OPF documents.
+- **Consumer**: A program, or an agent, that reads OPF documents.
+- **Agent**: Software, typically built on a language model, that reads and changes documents to carry out a task.
+- **Style**: A pattern design with one size run. A document describes exactly one style.
+- **Garment**: One wearable item of a style (§9.1). A style usually has one garment. A set, such as a top with trousers, has several.
 - **Size**: A string identifier of one grade of the style, such as `"36"` or `"M"`.
 - **Size run**: The ordered list of sizes of the style (§4.4).
 - **Base size**: The size the pattern was drafted in. Other sizes are graded from it.
@@ -57,6 +73,8 @@ OPF makes the pattern domain model explicit, validatable and directly consumable
 - **Normalized parameter**: A position on a contour, expressed as a fraction in [0, 1] of the contour's total arc length (§7.3).
 - **Seam**: A pair of contour ranges that are sewn together (§7).
 - **Topstitch**: A stitch line that runs parallel to a contour range on one piece (§8).
+- **Classification**: A statement of what a piece or garment is, in terms of the taxonomy, with its provenance (§9).
+- **Taxonomy**: The OPF Garment Taxonomy, the shared vocabulary of classification values ([`TAXONOMY.md`](TAXONOMY.md)).
 
 ---
 
@@ -68,7 +86,7 @@ The key words MUST, MUST NOT, REQUIRED, SHOULD, SHOULD NOT, RECOMMENDED, MAY and
 
 ### 3.2 Encoding
 
-An OPF document is a JSON object ([RFC 8259](https://www.rfc-editor.org/rfc/rfc8259)) encoded in UTF-8. Every object in the format is closed: a property that this specification does not define MUST NOT appear. The JSON Schema enforces this with `additionalProperties: false`.
+An OPF document is a JSON object ([RFC 8259](https://www.rfc-editor.org/rfc/rfc8259)) encoded in UTF-8. Every object in the format is closed: a property that this specification does not define MUST NOT appear. The JSON Schema enforces this with `additionalProperties: false`. The only open maps are classification `attributes` (§9.2), whose keys come from the taxonomy.
 
 The RECOMMENDED file extension is `.opf.json`.
 
@@ -89,10 +107,12 @@ Examples in this document use JSON with comments (`jsonc`) for readability. The 
 
 ```jsonc
 {
-  "version": "0.4.0",          // REQUIRED: OPF version of this document (§11)
+  "version": "0.5.0",          // REQUIRED: OPF version of this document (§12)
   "asset":   { ... },          // REQUIRED: provenance and units (§4.2)
   "style":   { ... },          // REQUIRED: style-level information (§4.3)
   "sizes":   ["26", "28"],     // REQUIRED: the style's size run (§4.4)
+  "taxonomy": "0.1.0",         // OPTIONAL: taxonomy version of classifications (§9.4)
+  "garments": [ ... ],         // OPTIONAL: the garments of the style (§9.1)
   "pieces":  [ ... ],          // REQUIRED: pattern pieces (§5)
   "sewing":  [ ... ],          // OPTIONAL: assembly seams (§7)
   "topstitching":    [ ... ],  // OPTIONAL: stitch lines (§8)
@@ -144,6 +164,8 @@ A piece is a name plus one size snapshot for each size that it exists in:
 {
   "id": "RXP8nE",              // OPTIONAL: stable identifier
   "name": "FRONT",             // REQUIRED, non-empty
+  "garment": "jacket",         // OPTIONAL: garments[].id (§9.1)
+  "classification": { ... },   // OPTIONAL: what the piece is (§9.2)
   "sizes": {                   // REQUIRED, at least one entry
     "36": { ...sizeSnapshot },
     "38": { ...sizeSnapshot }
@@ -448,47 +470,160 @@ The `style` of each topstitch MUST match the `id` of exactly one entry in `topst
 
 ---
 
-## 9. JSON Schema
+## 9. Garments and classification
 
-The JSON Schema in [`schema/opf.schema.json`](schema/opf.schema.json) (JSON Schema draft 2020-12) is the normative definition of the document *structure*: which properties exist, their types, which are required and which values are allowed. When this document and the schema disagree about structure, the schema is authoritative, and the disagreement is an erratum in this document.
+A pattern says how pieces are cut and sewn. It does not say what they are. Classification adds that: *this piece is a sleeve, on the left, in the shell layer; this garment is a regular-fit top with set-in sleeves.* The vocabulary for these statements is the taxonomy (§9.4). The format defines where the statements go and how a consumer reads them.
 
-The schema cannot express the rules that relate values to each other, such as index ranges and reference resolution. §10.2 lists those rules.
+### 9.1 Garments
+
+The OPTIONAL `garments` array lists the wearable items of the style:
+
+```jsonc
+"garments": [
+  { "id": "jacket", "name": "Track jacket", "classification": { ... } },
+  { "id": "pants",  "name": "Track pants",  "classification": { ... } }
+]
+```
+
+| Field            | Type   | Description                                       |
+| ---------------- | ------ | ------------------------------------------------- |
+| `id`             | string | REQUIRED, non-empty. Unique within the document   |
+| `name`           | string | OPTIONAL. Human-readable name                     |
+| `classification` | object | OPTIONAL. What the garment is (§9.3)              |
+
+A piece belongs to a garment through its `garment` property, which MUST match the `id` of an entry in `garments`.
+
+- When `garments` has more than one entry, every piece MUST have a `garment`.
+- When `garments` has exactly one entry, a piece without `garment` belongs to that garment.
+- When `garments` is absent, all pieces belong to one implicit garment that has no classification. A piece MUST NOT have a `garment` then.
+
+Producers SHOULD write `garments` when the style contains more than one garment, or when they classify the garment.
+
+### 9.2 Piece classification
+
+```jsonc
+"classification": {
+  "group": "sleeve",                 // REQUIRED
+  "role": "sleeve-upper",            // OPTIONAL
+  "attributes": {                    // OPTIONAL
+    "side": "left", "position": "front", "region": "arm", "layer": "shell"
+  },
+  "source": "inferred",              // REQUIRED (§9.5)
+  "confidence": 0.82                 // OPTIONAL (§9.5)
+}
+```
+
+| Field        | Type   | Description                                                         |
+| ------------ | ------ | ------------------------------------------------------------------- |
+| `group`      | string | REQUIRED. A piece group of the taxonomy: what kind of piece this is |
+| `role`       | string | OPTIONAL. A role of that group: what the piece is precisely         |
+| `attributes` | object | OPTIONAL. Piece attributes of the taxonomy, attribute id → value id |
+| `source`     | string | REQUIRED. `authored`, `derived` or `inferred` (§9.5)                |
+| `confidence` | number | OPTIONAL. In [0, 1] (§9.5)                                          |
+
+A classification without `role` is a *group-only* statement. It is valid and useful: it says what kind of piece this is when the exact role is uncertain. A producer that cannot classify a piece at all omits `classification`.
+
+Classification applies to the piece in every size.
+
+### 9.3 Garment classification
+
+```jsonc
+"classification": {
+  "category": "outerwear",           // OPTIONAL
+  "attributes": {                    // OPTIONAL
+    "fit": "regular", "sleeveConstruction": "raglan", "opening": "full-zip"
+  },
+  "source": "authored",              // REQUIRED (§9.5)
+  "confidence": 1                    // OPTIONAL (§9.5)
+}
+```
+
+`category` is a garment category of the taxonomy. `attributes` maps garment attributes of the taxonomy to their values. `source` and `confidence` apply to the whole object.
+
+### 9.4 Taxonomy
+
+The values of `group`, `role`, `category` and `attributes` come from the **OPF Garment Taxonomy** ([`TAXONOMY.md`](TAXONOMY.md)). It is a separate document with its own semantic version, so that new roles and attributes do not need a new format version.
+
+A document that contains a `classification` MUST declare the taxonomy version it uses in the top-level `taxonomy` property, e.g. `"taxonomy": "0.1.0"`. The machine-readable taxonomy of that version is published at `https://open-patterns.org/taxonomy/opf-taxonomy-<version>.json`.
+
+Every classification value MUST be defined by the declared taxonomy version, with two exceptions:
+
+- A `role` MUST be a role of the classification's `group`.
+- A value, attribute name, group or role that starts with `x-` is an extension (§9.6).
+
+### 9.5 Source and confidence
+
+`source` states where a classification comes from:
+
+| `source`   | Meaning                                                                                                   |
+| ---------- | --------------------------------------------------------------------------------------------------------- |
+| `authored` | A person stated it, in the authoring tool or by labelling the document.                                   |
+| `derived`  | Computed deterministically from authored data, e.g. from where the piece is arranged on the avatar or from a vendor's own piece type. |
+| `inferred` | Estimated by a classifier, a model or an agent from geometry, seams and names.                            |
+
+`confidence` is the producer's estimate of the probability that the classification is correct. It is meaningful only when the producer calibrated it. Producers SHOULD write `confidence` for `inferred` classifications when they can calibrate it, and SHOULD NOT write an uncalibrated number.
+
+An inferred classification is a hypothesis. A person or tool that confirms it SHOULD change `source` to `authored` and remove `confidence`.
+
+### 9.6 Values outside the taxonomy
+
+A producer that needs a value the taxonomy does not define MAY use an extension value that starts with `x-`, for example `"role": "x-kneepad"` or `"attributes": { "x-print": "sublimated" }`. Future taxonomy versions do not define values that start with `x-`.
+
+Producers SHOULD prefer the nearest group with no role over an extension role, and SHOULD propose missing values for the taxonomy instead of relying on extensions. Mappings from a vendor's or brand's own vocabulary to the taxonomy belong in the producer, not in the document.
 
 ---
 
-## 10. Conformance
+## 10. JSON Schema
 
-### 10.1 Document conformance
+The JSON Schema in [`schema/opf.schema.json`](schema/opf.schema.json) (JSON Schema draft 2020-12) is the normative definition of the document *structure*: which properties exist, their types, which are required and which values are allowed. Each version has its own schema; its `$id` names the version, e.g. `https://open-patterns.org/schema/opf-0.5.0.json`. When this document and the schema disagree about structure, the schema is authoritative, and the disagreement is an erratum in this document.
 
-A document is **conformant** with OPF 0.4.0 when:
+The schema does not contain the taxonomy's values, and it cannot express the rules that relate values to each other, such as index ranges and reference resolution. §11.2 lists those rules.
 
-1. It is valid against the JSON Schema of OPF 0.4.0 (§9), and
-2. It satisfies every rule in §10.2.
+---
 
-### 10.2 Semantic rules
+## 11. Conformance
+
+### 11.1 Document conformance
+
+A document is **conformant** with OPF 0.5.0 when:
+
+1. It is valid against the JSON Schema of OPF 0.5.0 (§10), and
+2. It satisfies every rule in §11.2.
+
+### 11.2 Semantic rules
 
 1. `vertices` of every snapshot has an even number of elements (§5.3).
 2. Every vertex index is less than `vertices.length / 2` of its snapshot (§5.3).
 3. The `boundary` of every snapshot has `closed: true` (§5.4).
 4. Every key of a piece's `sizes` is a member of the document's `sizes` (§5.1).
-5. Piece `id` values are unique, and `topstitchStyles` `id` values are unique (§5.1, §8.2).
+5. Piece `id` values are unique, `garments` `id` values are unique, and `topstitchStyles` `id` values are unique (§5.1, §8.2, §9.1).
 6. Every piece reference in `sewing` and `topstitching` resolves to exactly one piece (§7.1).
 7. Every contour reference resolves to a contour in every snapshot of the referenced piece (§7.2).
 8. On open contours, seam sides satisfy the ordering rule for `start` and `end` (§7.3).
 9. Every topstitch `style` matches a `topstitchStyles` entry (§8.2).
+10. Piece `garment` values follow the rules of §9.1.
+11. A document with a `classification` declares `taxonomy` (§9.4).
+12. Every classification value is defined by the declared taxonomy version, or is an extension value (§9.4, §9.6).
 
-### 10.3 Producer rules
+The repository's checker, [`scripts/check.mjs`](scripts/check.mjs), tests both the schema and these rules.
+
+### 11.3 Producer rules
 
 Producers:
 
 - MUST write conformant documents.
 - MUST write the `version` of the specification that they conform to.
 - MUST keep the order of contour arrays stable across the sizes of a piece (§5.5).
+- MUST write the `source` that is true of each classification: never `authored` for a value that no person or authoring tool stated (§9.5).
 - SHOULD give every piece an `id`, and SHOULD reference pieces by `id` (§7.1).
+- SHOULD keep a piece's `id` when they change the piece, so that references and comparisons stay valid (§1, goal 6).
 - SHOULD include a snapshot for the base size in every piece (§5.1).
 - SHOULD deduplicate vertices of a snapshot (§5.3).
+- SHOULD omit a classification rather than guess one without basis (§9.2).
 
-### 10.4 Consumer rules
+Agents that change documents are producers.
+
+### 11.4 Consumer rules
 
 Consumers:
 
@@ -498,14 +633,23 @@ Consumers:
 - MUST treat the `cubic` segments as authoritative over `curvePoints` (§6.3).
 - MUST NOT assume that a piece exists in every size of the run (§4.4).
 - MUST NOT assume that vertex indices correspond across the snapshots of a piece (§5.3).
-- MAY ignore `qualityValidation`, `fold`, `turned`, `topstitching` and `topstitchStyles`.
+- MUST NOT present an `inferred` classification as a fact (§9.5).
+- MAY ignore `qualityValidation`, `fold`, `turned`, `topstitching`, `topstitchStyles`, `garments` and `classification`.
 - SHOULD read a document whose `version` has the same major and minor version as the version they support, whatever its patch version.
+
+When a consumer does not know a classification value, for example because the document declares a newer taxonomy version or uses an extension value:
+
+- An unknown `role` is read as a group-only classification.
+- An unknown `group` or `category` is read as no classification.
+- An unknown attribute or attribute value is ignored.
+
+A consumer MUST NOT reject a document because of an unknown classification value.
 
 ---
 
-## 11. Versioning
+## 12. Versioning
 
-This document specifies OPF version **0.4.0**. OPF versions have the form `<major>.<minor>.<patch>`, following [Semantic Versioning](https://semver.org/).
+This document specifies OPF version **0.5.0**. OPF versions have the form `<major>.<minor>.<patch>`, following [Semantic Versioning](https://semver.org/).
 
 - **Before 1.0.0**, a minor version MAY contain breaking changes. The "Changes" section MUST list each breaking change.
 - **From 1.0.0**, a minor version contains only backward-compatible additions, such as new optional properties. Only a major version can contain breaking changes.
@@ -513,48 +657,56 @@ This document specifies OPF version **0.4.0**. OPF versions have the form `<majo
 - A **breaking change** removes or renames a property, changes its type or meaning, makes an optional property required, or narrows the allowed values.
 - After the release of a version, a change to its normative text or its schema requires a new version.
 
-Each version has its own JSON Schema. The schema's `$id` names the version.
+The taxonomy follows the same rules, with its own version number. Adding a group, role, attribute or value is a minor change; removing or renaming one, or changing its meaning, is breaking. A format version does not require a particular taxonomy version.
 
-### 11.1 Considered and deferred
+### 12.1 Documents from earlier versions
 
-These items stay for a future version:
+0.5.0 is additive over 0.4.0. A consumer of 0.5.0 SHOULD also read 0.4.0 documents, which have no `taxonomy`, `garments` or `classification`. A 0.4.0 document becomes a conformant 0.5.0 document when its `version` is changed to `"0.5.0"`.
 
-- **Grading rules.** Every size's geometry is stored explicitly. A planned additive `grading` block will express the size run as the base snapshot plus per-vertex offsets, or as grade rules at grade points, with materialized snapshots as an optional derived form.
-- **Piece classification.** A `classification` block for the role of a piece (body, sleeve, collar, pocket, …) and its position (front, back, left, right).
+### 12.2 Considered and deferred
+
+These items stay for a future version. [`ROADMAP.md`](ROADMAP.md) gives the planned order.
+
+- **Named edges and landmarks.** Names for contour ranges, such as armhole, neckline and hem, as normalized ranges like seam sides. They are what edit instructions refer to.
+- **Points of measure**: garment measurements between landmarks, with tolerances.
+- **Grading rules.** Every size's geometry is stored explicitly. A planned `grading` block will express the size run as the base snapshot plus per-vertex offsets, or as grade rules at grade points, with materialized snapshots as an optional derived form.
 - **Seam allowance** as an explicit width. Today it is implicit in the relationship between `boundary` (cut line) and `sewLines` (stitch line).
 - **Notch geometry**: angle, depth and width.
-- **Edge names** derived from the seam graph, such as "armhole" for the boundary range sewn to a sleeve cap.
 
 ---
 
-## 12. Changes from 0.3.0
+## 13. Changes from 0.4.0
 
-0.4.0 is additive. Every conformant 0.3.0 document becomes a conformant 0.4.0 document when its `version` is changed to `"0.4.0"`.
+0.5.0 is additive (§12.1):
 
-- §5.1: Optional `piece.id`, a stable identifier that is unique within the document.
-- §7: Document-level `sewing`: assembly seams as pairs of normalized arc-length ranges on contour references, invariant under grading.
-- §8: Document-level `topstitching` and `topstitchStyles`.
+- §9.1: Optional document-level `garments`, and optional `piece.garment`. A document can describe a set of garments.
+- §9.2, §9.3: Optional `classification` of pieces and garments, with required `source` and optional `confidence`.
+- §9.4: Optional top-level `taxonomy`, the version of the OPF Garment Taxonomy that classification values come from. The taxonomy is published separately, starting with version 0.1.0.
+- §11.2: Rules 10–12 for garments and classification values.
 
-This edition of the 0.4.0 text also restructures the specification. It adds §2 (terminology), §3 (conventions), §10 (conformance) and §11 (versioning policy), and documents the `topstitchStyles` fields that were in the schema only. Earlier drafts of 0.4.0 left some rules unstated. This edition makes them explicit:
+Changes to the text:
 
-- §5.1, §10.2: every key of a piece's `sizes` MUST be a member of the document's `sizes`.
-- §5.3, §10.2: `vertices` MUST have an even number of elements, and vertex indices MUST be in range.
-- §8.2, §10.2: `topstitchStyles` ids MUST be unique, and every topstitch `style` MUST resolve to one of them.
-- §4.4: the sort order of the size run is a recommendation (SHOULD), and a producer MAY use a known order of non-numeric sizes. Earlier drafts described numeric-then-alphabetical sorting as the rule.
-
-Documents that the reference implementation writes already satisfy these rules.
+- §1: The motivation and goals cover software agents as well as exchange. The non-goal "define a fixed taxonomy of piece types" is replaced: OPF defines a shared vocabulary, but keeps it out of the format schema.
+- §2, §3–§12: Terminology, conventions, conformance and versioning sections, which earlier drafts did not have. They make these rules explicit:
+  - Every key of a piece's `sizes` MUST be a member of the document's `sizes`.
+  - `vertices` MUST have an even number of elements, and vertex indices MUST be in range.
+  - `topstitchStyles` ids MUST be unique, and every topstitch `style` MUST resolve to one of them.
+  - The sort order of the size run is a recommendation, and a producer MAY use a known order of non-numeric sizes.
+- §5.6: Turn points are corners of any contour of the piece, not only of the boundary.
+- §8.2: The fields of `topstitchStyles`, which were only in the schema, are documented.
+- Appendix C: How agents use OPF.
 
 ---
 
 ## Appendix A: Worked example
 
-A minimal two-piece style in two sizes: a front and a back panel, sewn along one side seam, with a hem topstitch on the front. Size `M` is size `S` scaled by 1.05, so the normalized seam parameters are the same in both sizes. The file is [`examples/minimal.opf.json`](examples/minimal.opf.json).
+A minimal sleeveless top in two sizes: a front and a back panel, sewn along one side seam, with a hem topstitch on the front. Size `M` is size `S` scaled by 1.05, so the normalized seam parameters are the same in both sizes. The front's classification was authored; the back's was inferred by a classifier. The file is [`examples/minimal.opf.json`](examples/minimal.opf.json).
 
 The front's boundary runs `0 → 1 → 2 → 3 → 4 → 0` with a total length of 2000 mm in size `S`. Its right edge, from vertex 1 (at 400 mm, parameter 0.2) to vertex 3 (at 1000 mm, parameter 0.5), is sewn to the back's left edge. The back's left edge is traversed in reverse, from vertex 0 (parameter 0, the same point as 1) down to vertex 3 (parameter 0.7). The two notches sit at the midpoints of both traversals (parameters 0.35 and 0.85), so they meet when the seam is sewn.
 
 ```json
 {
-  "version": "0.4.0",
+  "version": "0.5.0",
   "asset": {
     "authoringTool": "Hand-written",
     "authoringToolVersion": "",
@@ -565,10 +717,29 @@ The front's boundary runs `0 → 1 → 2 → 3 → 4 → 0` with a total length 
   },
   "style": { "name": "OPF-EXAMPLE-01", "baseSize": "S" },
   "sizes": ["S", "M"],
+  "taxonomy": "0.1.0",
+  "garments": [
+    {
+      "id": "top",
+      "name": "Sleeveless top",
+      "classification": {
+        "category": "top",
+        "attributes": { "fit": "regular", "sleeveConstruction": "sleeveless", "opening": "pullover" },
+        "source": "authored"
+      }
+    }
+  ],
   "pieces": [
     {
       "id": "front",
       "name": "FRONT",
+      "garment": "top",
+      "classification": {
+        "group": "body",
+        "role": "panel",
+        "attributes": { "position": "front", "side": "center", "region": "torso", "layer": "shell" },
+        "source": "authored"
+      },
       "sizes": {
         "S": {
           "vertices": [0, 0, 400, 0, 400, 300, 400, 600, 0, 600, 200, 50, 200, 550],
@@ -607,6 +778,14 @@ The front's boundary runs `0 → 1 → 2 → 3 → 4 → 0` with a total length 
     {
       "id": "back",
       "name": "BACK",
+      "garment": "top",
+      "classification": {
+        "group": "body",
+        "role": "panel",
+        "attributes": { "position": "back" },
+        "source": "inferred",
+        "confidence": 0.9
+      },
       "sizes": {
         "S": {
           "vertices": [500, 0, 900, 0, 900, 600, 500, 600, 500, 300, 700, 50, 700, 550],
@@ -666,7 +845,7 @@ The front's boundary runs `0 → 1 → 2 → 3 → 4 → 0` with a total length 
 
 ## Appendix B: Mapping from ASTM D6673 / AAMA-292 DXF *(informative)*
 
-A producer that converts ASTM DXF files maps the layers as follows. ASTM DXF has no construction data, so documents converted from it have no `sewing`, `topstitching` or `topstitchStyles`.
+A producer that converts ASTM DXF files maps the layers as follows. ASTM DXF has no construction data, so documents converted from it have no `sewing`, `topstitching` or `topstitchStyles`. Their only semantic hints are piece names and free text, so any classification of their pieces is `inferred`.
 
 | DXF layer | ASTM meaning                        | OPF property                        |
 | --------- | ----------------------------------- | ----------------------------------- |
@@ -699,9 +878,23 @@ Gerber AccuMark exports write turn points, curve points and notches only for the
 
 ---
 
-## Appendix C: Version history *(informative)*
+## Appendix C: OPF in agent workflows *(informative)*
 
-- **0.4.0** — Construction data, additive (§12): optional `piece.id`; document-level `sewing`, `topstitching` and `topstitchStyles`. Sourced from garment CAD and 3D tools.
+An agent that changes a pattern works in a loop. OPF supports each step without vendor software:
+
+1. **Read.** The agent loads the document and finds what the task refers to through classification: *the sleeves* are the pieces with group `sleeve`; *the jacket* is a garment. Where classifications are missing or `inferred`, the agent can classify pieces itself and record its result as `inferred`.
+2. **Change.** The agent edits geometry and construction data. Because seams and topstitches refer to pieces by `id` and to contours by normalized ranges, they stay attached when the agent moves or reshapes a piece, and they apply to every size.
+3. **Verify.** The agent runs the conformance check (§11) on the result. A schema error or a broken rule, such as a seam that refers to a removed contour, is caught before anyone sees the pattern. Checks beyond conformance, such as comparing the lengths of the two sides of each seam, use the same data.
+4. **Explain.** The agent compares the document before and after. Stable piece ids and normalized ranges let a comparison report changes at the level of pieces and contour regions, e.g. *"the sleeve cap of SLEEVE (sizes 36–44) was reshaped between 0.12 and 0.31"*, instead of listing changed coordinates. With classification, the report can say *sleeve* instead of a vendor's piece name.
+
+Named edges and points of measure (§12.2) will let instructions and reports refer to *the armhole* or *the chest width* directly.
+
+---
+
+## Appendix D: Version history *(informative)*
+
+- **0.5.0** — Semantics, additive (§13): `garments`, piece and garment `classification`, and the `taxonomy` version, with the OPF Garment Taxonomy published separately. Motivation extended to software agents. Explicit terminology, conformance and versioning sections.
+- **0.4.0** — Construction data, additive: optional `piece.id`; document-level `sewing`, `topstitching` and `topstitchStyles`. Sourced from garment CAD and 3D tools.
 - **0.3.0** — Inverted nesting: pieces hold self-contained per-size snapshots with local vertex pools. The boundary is chained into a single closed contour. Contours with `lines` and `cubic` segments (SVG path semantics). Singular `grainLine` and `mirrorLine`. Notch objects. Point layers as vertex index arrays. Optional `qualityValidation`. Sparse size runs.
 - **0.2.0** — `version` field. `unit` as `"mm"` or `"inch"`. Annotation arrays. All ASTM layers, including sew lines, cutouts, notch types and quality validation.
 - **0.1.0** (implicit) — Direct DXF transcription: per-layer shape collections keyed by size, numeric units, a single raw annotation.

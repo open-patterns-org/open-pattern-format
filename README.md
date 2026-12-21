@@ -1,8 +1,10 @@
 # Open Pattern Format (OPF)
 
-OPF is an open, JSON-based interchange format for 2D apparel patterns: the pieces of a garment, every size they are graded into, and how they are sewn together. It is designed as a modern replacement for DXF with the ASTM D6673 / AAMA-292 conventions.
+OPF is an open, JSON-based format for 2D apparel patterns: the pieces of a garment, every size they are graded into, how they are sewn together and what each piece is. It is an open replacement for DXF with the ASTM D6673 / AAMA-292 conventions, and a foundation for software agents that work on patterns.
 
-- **Specification:** [`SPEC.md`](SPEC.md) (version 0.4.0, draft)
+- **Specification:** [`SPEC.md`](SPEC.md) (version 0.5.0, draft)
+- **Taxonomy:** [`TAXONOMY.md`](TAXONOMY.md) (version 0.1.0, draft), the shared vocabulary for piece and garment classification
+- **Roadmap:** [`ROADMAP.md`](ROADMAP.md)
 - **JSON Schema:** [`schema/opf.schema.json`](schema/opf.schema.json) (JSON Schema 2020-12)
 - **Example:** [`examples/minimal.opf.json`](examples/minimal.opf.json)
 
@@ -11,10 +13,14 @@ OPF is an open, JSON-based interchange format for 2D apparel patterns: the piece
 | Path                  | Contents                                                              |
 | --------------------- | --------------------------------------------------------------------- |
 | `SPEC.md`             | The specification. The single source for the website's spec page.     |
-| `schema/`             | The normative JSON Schema of the current version.                     |
+| `TAXONOMY.md`         | The taxonomy: principles, versioning, and vocabulary tables generated from `taxonomy/`. |
+| `ROADMAP.md`          | Planned versions of the format, the taxonomy and the tools.            |
+| `schema/`             | JSON Schemas: `opf.schema.json` for the current version, `opf-<version>.schema.json` for earlier ones. |
+| `taxonomy/`           | The machine-readable taxonomy, `opf-taxonomy.json`.                    |
 | `examples/`           | Conformant example documents. `minimal.opf.json` is Appendix A of the spec. |
-| `scripts/check.mjs`   | Conformance checker: schema validation plus the semantic rules of §10.2. |
-| `site/`               | Static site generator for GitHub Pages (renders `SPEC.md`).            |
+| `scripts/check.mjs`   | Conformance checker: the schema of the document's version, the semantic rules of SPEC.md §11.2, and classification values against the taxonomy. |
+| `scripts/taxonomy-tables.mjs` | Regenerates the vocabulary tables of `TAXONOMY.md`.            |
+| `site/`               | Static site generator for GitHub Pages (renders the three documents).  |
 
 ## Validating a document
 
@@ -23,7 +29,7 @@ npm install
 node scripts/check.mjs path/to/style.opf.json
 ```
 
-The checker reports schema errors and violations of the semantic rules (SPEC.md §10.2) that a JSON Schema cannot express. With no arguments, it checks `examples/` and verifies that Appendix A of `SPEC.md` matches `examples/minimal.opf.json`.
+The checker selects the schema by the document's `version`, then reports violations of the semantic rules (SPEC.md §11.2) that a JSON Schema cannot express, including classification values that the declared taxonomy version does not define. With no arguments, it checks `examples/` and the repository's consistency: Appendix A of `SPEC.md` matches `examples/minimal.opf.json`, and the tables in `TAXONOMY.md` match `taxonomy/opf-taxonomy.json`.
 
 ## Website
 
@@ -38,9 +44,10 @@ npm run preview    # serves dist/ at http://localhost:4321/open-pattern-format/
 
 ## Changing the specification
 
-1. Edit `SPEC.md`, and `schema/opf.schema.json` when the structure changes. The schema is authoritative for structure (SPEC.md §9).
-2. Follow the versioning rules in SPEC.md §11: a change to released normative text or schema needs a new version, and a breaking change must be listed in the "Changes" section.
-3. Run `npm test`. It runs the checker and builds the site.
+1. Edit `SPEC.md`, and `schema/opf.schema.json` when the structure changes. The schema is authoritative for structure (SPEC.md §10). Before changing the structure of a released version, keep its schema as `schema/opf-<version>.schema.json`.
+2. To change the vocabulary, edit `taxonomy/opf-taxonomy.json` and run `node scripts/taxonomy-tables.mjs`.
+3. Follow the versioning rules in SPEC.md §12, which also apply to the taxonomy: a change to released normative text, schema or vocabulary needs a new version, and a breaking change must be listed.
+4. Run `npm test`. It runs the checker and builds the site.
 
 ## Implementations
 

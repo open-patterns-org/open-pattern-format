@@ -1,5 +1,7 @@
-// Validates OPF documents against the JSON Schema (§9) and the semantic rules (§10.2),
-// and checks that SPEC.md Appendix A matches examples/minimal.opf.json.
+// Validates OPF documents against the JSON Schema of their version (SPEC.md §10) and the
+// semantic rules (§11.2), including classification values against the taxonomy (§9.4).
+// Without arguments it also checks the repository's own consistency: SPEC.md Appendix A
+// matches examples/minimal.opf.json, and TAXONOMY.md matches taxonomy/opf-taxonomy.json.
 //
 //   node scripts/check.mjs [file.opf.json ...]     (default: examples/*.opf.json)
 import { readFileSync, readdirSync } from 'node:fs';
@@ -7,10 +9,25 @@ import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
 import Ajv2020 from 'ajv/dist/2020.js';
+import { BEGIN, END, renderTables } from './taxonomy-tables.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const schema = JSON.parse(readFileSync(join(root, 'schema/opf.schema.json'), 'utf8'));
-const validate = new Ajv2020({ allErrors: true, strict: true, strictRequired: false }).compile(schema);
+const ajv = new Ajv2020({ allErrors: true, strict: true, strictRequired: false });
+
+// One schema per format version, named by its $id (…/opf-<version>.json).
+const validators = new Map();
+for (const f of readdirSync(join(root, 'schema')).filter((f) => f.endsWith('.json'))) {
+  const schema = JSON.parse(readFileSync(join(root, 'schema', f), 'utf8'));
+  const version = schema.$id.match(/opf-(\d+\.\d+\.\d+)\.json$/)[1];
+  validators.set(version, ajv.compile(schema));
+}
+
+// One taxonomy per taxonomy version.
+const taxonomies = new Map();
+for (const f of readdirSync(join(root, 'taxonomy')).filter((f) => f.endsWith('.json'))) {
+  const t = JSON.parse(readFileSync(join(root, 'taxonomy', f), 'utf8'));
+  taxonomies.set(t.version, t);
+}
 
 const CONTOUR_PROPS = ['internalLines', 'internalCutouts', 'sewLines', 'stripeReferences', 'plaidReferences', 'gradeReferences'];
 const POINT_PROPS = ['turnPoints', 'curvePoints', 'drillHoles'];
@@ -24,9 +41,10 @@ function contourIndices(c) {
   return out;
 }
 
-/** Semantic rules of SPEC.md §10.2. Returns a list of messages. */
+/** Semantic rules of SPEC.md §11.2. Returns { errors, warnings }. */
 export function semanticErrors(doc) {
   const errors = [];
+  const warnings = [];
   const sizeRun = new Set(doc.sizes);
   const byId = new Map();
   const byName = new Map();
@@ -106,16 +124,77 @@ export function semanticErrors(doc) {
     }
     if (ts.style !== undefined && !styleIds.has(ts.style)) errors.push(`${at}: unknown style "${ts.style}" (rule 9)`);
   }
+
+  // Rule 10: garments.
+  const garmentIds = new Set();
+  for (const [i, g] of (doc.garments ?? []).entries()) {
+    if (garmentIds.has(g.id)) errors.push(`garments[${i}]: duplicate id "${g.id}" (rule 5)`);
+    garmentIds.add(g.id);
+  }
+  for (const [pi, piece] of doc.pieces.entries()) {
+    const where = `pieces[${pi}] (${piece.name})`;
+    if (piece.garment !== undefined && !garmentIds.has(piece.garment)) {
+      errors.push(`${where}: garment "${piece.garment}" is not in garments (rule 10)`);
+    }
+    if (piece.garment === undefined && garmentIds.size > 1) {
+      errors.push(`${where}: needs a garment, the document has ${garmentIds.size} garments (rule 10)`);
+    }
+  }
+
+  // Rules 11 and 12: classification values.
+  const classified = [
+    ...doc.pieces.filter((p) => p.classification).map((p, i) => ['piece', `pieces (${p.name})`, p.classification]),
+    ...(doc.garments ?? []).filter((g) => g.classification).map((g) => ['garment', `garments (${g.id})`, g.classification]),
+  ];
+  if (classified.length && doc.taxonomy === undefined) {
+    errors.push('document has classifications but no taxonomy (rule 11)');
+  } else if (classified.length) {
+    const t = taxonomies.get(doc.taxonomy);
+    if (!t) warnings.push(`taxonomy ${doc.taxonomy} is unknown to this checker: classification values not checked`);
+    else errors.push(...classificationErrors(t, classified));
+  }
+  return { errors, warnings };
+}
+
+const ext = (v) => typeof v === 'string' && v.startsWith('x-');
+
+/** Rule 12: every value is defined by the taxonomy (roles within their group), or is an x- extension. */
+function classificationErrors(t, classified) {
+  const errors = [];
+  const groups = new Map(t.pieceGroups.map((g) => [g.id, new Set(g.roles.map((r) => r.id))]));
+  const values = (attrs) => new Map(Object.entries(attrs).map(([k, a]) => [k, new Set(a.values.map((v) => v.id))]));
+  const pieceAttrs = values(t.pieceAttributes);
+  const garmentAttrs = values(t.garmentAttributes);
+  const categories = new Set(t.garmentCategory.values.map((v) => v.id));
+
+  for (const [kind, at, c] of classified) {
+    const bad = (what) => errors.push(`${at}: ${what} is not in taxonomy ${t.version} (rule 12)`);
+    if (kind === 'piece') {
+      if (!ext(c.group) && !groups.has(c.group)) bad(`group "${c.group}"`);
+      else if (c.role !== undefined && !ext(c.role) && !ext(c.group) && !groups.get(c.group).has(c.role)) {
+        bad(`role "${c.role}" of group "${c.group}"`);
+      }
+    } else if (c.category !== undefined && !ext(c.category) && !categories.has(c.category)) {
+      bad(`category "${c.category}"`);
+    }
+    const known = kind === 'piece' ? pieceAttrs : garmentAttrs;
+    for (const [k, v] of Object.entries(c.attributes ?? {})) {
+      if (ext(k)) continue;
+      if (!known.has(k)) bad(`${kind} attribute "${k}"`);
+      else if (!ext(v) && !known.get(k).has(v)) bad(`value "${v}" of ${kind} attribute "${k}"`);
+    }
+  }
   return errors;
 }
 
 let failed = false;
-const report = (file, errors) => {
+const report = (file, errors, warnings = []) => {
   if (errors.length) {
     failed = true;
     console.error(`✗ ${file}`);
     for (const e of errors) console.error(`    ${e}`);
   } else console.log(`✓ ${file}`);
+  for (const w of warnings) console.log(`    ! ${w}`);
 };
 
 const args = process.argv.slice(2);
@@ -128,16 +207,22 @@ const files = args.length
 for (const file of files) {
   const doc = JSON.parse(readFileSync(file, 'utf8'));
   const name = relative(root, file);
-  if (!validate(doc)) {
-    report(name, validate.errors.map((e) => `schema: ${e.instancePath || '/'} ${e.message}`));
-  } else report(name, semanticErrors(doc));
+  const validate = validators.get(doc.version);
+  if (!validate) {
+    report(name, [`unknown OPF version "${doc.version}" (known: ${[...validators.keys()].join(', ')})`]);
+  } else if (!validate(doc)) {
+    report(name, validate.errors.map((e) => `schema ${doc.version}: ${e.instancePath || '/'} ${e.message}`));
+  } else {
+    const { errors, warnings } = semanticErrors(doc);
+    report(`${name} (OPF ${doc.version})`, errors, warnings);
+  }
 }
 
 if (!args.length) {
   // SPEC.md Appendix A must embed examples/minimal.opf.json.
   const spec = readFileSync(join(root, 'SPEC.md'), 'utf8');
   const appendix = spec.split('## Appendix A')[1]?.split('\n## ')[0] ?? '';
-  const block = appendix.match(/```json\n([\s\S]*?)\n```/);
+  const block = appendix.match(/```json\r?\n([\s\S]*?)\r?\n```/);
   const example = JSON.parse(readFileSync(join(root, 'examples/minimal.opf.json'), 'utf8'));
   const inSync = block && isDeepStrictEqual(JSON.parse(block[1]), example);
   report('SPEC.md Appendix A matches examples/minimal.opf.json', inSync ? [] : ['appendix differs from the example file']);
@@ -145,6 +230,21 @@ if (!args.length) {
   // The version stated in SPEC.md must match the example documents.
   const stated = spec.match(/\*\*Version (\d+\.\d+\.\d+)\*\*/)?.[1];
   report(`SPEC.md version ${stated} matches examples`, stated === example.version ? [] : [`example has ${example.version}`]);
+
+  // The current schema is the one SPEC.md specifies.
+  const current = JSON.parse(readFileSync(join(root, 'schema/opf.schema.json'), 'utf8'));
+  report('schema/opf.schema.json is the SPEC.md version', current.$id.endsWith(`opf-${stated}.json`) ? [] : [current.$id]);
+
+  // TAXONOMY.md: version and generated tables match taxonomy/opf-taxonomy.json.
+  const taxonomy = JSON.parse(readFileSync(join(root, 'taxonomy/opf-taxonomy.json'), 'utf8'));
+  const tmd = readFileSync(join(root, 'TAXONOMY.md'), 'utf8');
+  const generated = tmd.split(BEGIN)[1]?.split(END)[0]?.trim();
+  const tErrors = [];
+  if (generated !== renderTables(taxonomy).trim()) tErrors.push('tables out of date: run node scripts/taxonomy-tables.mjs');
+  if (tmd.match(/\*\*Version (\d+\.\d+\.\d+)\*\*/)?.[1] !== taxonomy.version) tErrors.push('version differs');
+  if (!taxonomy.$id.endsWith(`opf-taxonomy-${taxonomy.version}.json`)) tErrors.push(`$id ${taxonomy.$id} does not name the version`);
+  if (example.taxonomy !== taxonomy.version) tErrors.push(`example uses taxonomy ${example.taxonomy}`);
+  report(`TAXONOMY.md matches taxonomy/opf-taxonomy.json (${taxonomy.version})`, tErrors);
 }
 
 process.exit(failed ? 1 : 0);

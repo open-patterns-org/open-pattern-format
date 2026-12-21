@@ -1,5 +1,5 @@
 // Builds the GitHub Pages site into dist/ from the repository's single sources:
-// SPEC.md, schema/opf.schema.json and examples/*.opf.json.
+// SPEC.md, TAXONOMY.md, ROADMAP.md, schema/*.json, taxonomy/*.json and examples/*.opf.json.
 //
 // Environment:
 //   SITE_BASE   URL path the site is served under, e.g. "/open-pattern-format/" (default)
@@ -22,7 +22,7 @@ const repoUrl =
   (process.env.GITHUB_REPOSITORY ? `https://github.com/${process.env.GITHUB_REPOSITORY}` : 'https://github.com/ksons/open-pattern-format');
 
 const specSource = readFileSync(join(root, 'SPEC.md'), 'utf8');
-const schema = JSON.parse(readFileSync(join(root, 'schema/opf.schema.json'), 'utf8'));
+const taxonomy = JSON.parse(readFileSync(join(root, 'taxonomy/opf-taxonomy.json'), 'utf8'));
 const example = JSON.parse(readFileSync(join(root, 'examples/minimal.opf.json'), 'utf8'));
 const version = specSource.match(/\*\*Version (\d+\.\d+\.\d+)\*\*/)?.[1] ?? pkg.version;
 const status = specSource.match(/\*\*Version [\d.]+\*\*\s*—\s*(\w+)/)?.[1] ?? '';
@@ -62,7 +62,10 @@ function slugify(text, seen) {
   return n ? `${slug}-${n}` : slug;
 }
 
-function renderSpec(source) {
+// Repository documents and the site pages they become.
+const pages = { 'SPEC.md': 'spec/', 'TAXONOMY.md': 'taxonomy/', 'ROADMAP.md': 'roadmap/' };
+
+function renderDoc(source) {
   const env = {};
   const tokens = md.parse(source, env);
   const toc = [];
@@ -91,12 +94,18 @@ function renderSpec(source) {
       );
       if (level <= 3) toc.push({ level, id, text: inline.content });
     }
-    // Relative links in SPEC.md point into the repository; the site mirrors those paths.
+    // Relative links point into the repository. Documents become pages; other files
+    // are published at the same path.
     if (t.type === 'inline') {
       for (const c of t.children) {
         if (c.type !== 'link_open') continue;
         const href = c.attrGet('href');
-        if (href && !/^([a-z]+:|#|\/)/i.test(href)) c.attrSet('href', base + href.replace(/^\.\//, ''));
+        if (href && !/^([a-z]+:|#|\/)/i.test(href)) {
+          const [path, hash] = href.replace(/^\.\//, '').split('#');
+          const published = pages[path] ?? (/^(schema|taxonomy|examples)\//.test(path) ? path : null);
+          const url = published !== null ? base + published : `${repoUrl}/blob/main/${path}`;
+          c.attrSet('href', url + (hash ? `#${hash}` : ''));
+        }
         if (href && /^https?:/.test(href)) c.attrSet('rel', 'noopener');
       }
     }
@@ -121,8 +130,9 @@ const fonts =
 function layout({ title, description, path, body, active }) {
   const nav = [
     ['Spec', 'spec/'],
+    ['Taxonomy', 'taxonomy/'],
+    ['Roadmap', 'roadmap/'],
     ['Schema', 'schema/opf.schema.json'],
-    ['Example', 'examples/minimal.opf.json'],
   ]
     .map(([label, href]) => `<a href="${base}${href}"${active === href ? ' aria-current="page"' : ''}>${label}</a>`)
     .join('');
@@ -158,12 +168,14 @@ ${body}
   <div class="bar">
     <span>OPF ${version}${status ? ` · ${status}` : ''}</span>
     <a href="${base}spec/">Spec</a>
+    <a href="${base}taxonomy/">Taxonomy ${taxonomy.version}</a>
+    <a href="${base}roadmap/">Roadmap</a>
     <a href="${base}schema/opf.schema.json">JSON Schema</a>
     <a href="${repoUrl}">GitHub</a>
     <a href="${repoUrl}/issues">Issues</a>
   </div>
 </footer>
-${path === 'spec/' ? `<script>${tocScript}</script>` : ''}
+${Object.values(pages).includes(path) ? `<script>${tocScript}</script>` : ''}
 </body>
 </html>
 `;
@@ -210,29 +222,39 @@ function tocHtml(toc) {
 
 // ---------------------------------------------------------------- pages
 
-const spec = renderSpec(specSource);
-const description = 'An open, JSON-based interchange format for 2D apparel patterns: pieces, graded sizes, seams and topstitching.';
+const description =
+  'An open, JSON-based format for 2D apparel patterns: pieces, graded sizes, seams and piece semantics. A foundation for pattern exchange and for software agents that work on patterns.';
 
-const specPage = layout({
-  title: `Open Pattern Format (OPF) Specification, v${version}`,
-  description,
-  path: 'spec/',
-  active: 'spec/',
-  body: `<div class="doc">
+function docPage(file, crumb, pageTitle) {
+  const path = pages[file];
+  const doc = renderDoc(readFileSync(join(root, file), 'utf8'));
+  return layout({
+    title: pageTitle(doc.title),
+    description,
+    path,
+    active: path,
+    body: `<div class="doc">
   <aside class="toc" aria-label="On this page">
     <details open>
       <summary>On this page</summary>
-      ${tocHtml(spec.toc)}
+      ${tocHtml(doc.toc)}
     </details>
   </aside>
   <main id="main" class="prose">
-    <nav class="crumbs" aria-label="Breadcrumb"><a href="${base}">OPF</a> <span>/</span> Specification</nav>
-    <h1>${escapeHtml(spec.title)}</h1>
-    ${spec.html}
-    <p class="edit"><a href="${repoUrl}/blob/main/SPEC.md">View SPEC.md on GitHub</a> · <a href="${repoUrl}/edit/main/SPEC.md">Propose a change</a></p>
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="${base}">OPF</a> <span>/</span> ${crumb}</nav>
+    <h1>${escapeHtml(doc.title)}</h1>
+    ${doc.html}
+    <p class="edit"><a href="${repoUrl}/blob/main/${file}">View ${file} on GitHub</a> · <a href="${repoUrl}/edit/main/${file}">Propose a change</a></p>
   </main>
 </div>`,
-});
+  });
+}
+
+const docPages = {
+  'SPEC.md': docPage('SPEC.md', 'Specification', (t) => `${t} Specification, v${version}`),
+  'TAXONOMY.md': docPage('TAXONOMY.md', 'Taxonomy', (t) => `${t}, v${taxonomy.version}`),
+  'ROADMAP.md': docPage('ROADMAP.md', 'Roadmap', () => 'Open Pattern Format (OPF) Roadmap'),
+};
 
 const snippet = highlighter.codeToHtml(
   `{
@@ -240,9 +262,13 @@ const snippet = highlighter.codeToHtml(
   "asset":  { "unit": "mm", /* … */ },
   "style":  { "name": "ST-1042", "baseSize": "S" },
   "sizes":  ["S", "M"],
+  "taxonomy": "${taxonomy.version}",
   "pieces": [{
     "id": "front",
     "name": "FRONT",
+    "classification": { "group": "body", "role": "panel",
+                        "attributes": { "position": "front" },
+                        "source": "authored" },
     "sizes": {
       "S": {
         "vertices": [0, 0, 400, 0, 400, 300, 400, 600, 0, 600],
@@ -267,7 +293,8 @@ const features = [
   ['Pieces, not layers', 'Each piece holds one self-contained snapshot per size, with its own vertex pool. No string matching on DXF block names.'],
   ['Curves stay curves', 'Contours are straight and cubic Bézier segments with SVG path semantics. Drawing a piece is one <code>&lt;path&gt;</code>.'],
   ['Seams survive grading', 'Seams and topstitches are ranges of normalized arc length, so one definition applies to every size.'],
-  ['Validated', 'A JSON Schema plus a short list of semantic rules define a conformant document. No vendor dialects.'],
+  ['Pieces know what they are', 'A shared, separately versioned taxonomy says which piece is a sleeve, a cuff or a pocket bag, and whether a person stated it or a classifier guessed.'],
+  ['Checkable after every change', 'A JSON Schema plus a short list of semantic rules define a conformant document, so tools and agents can verify their own edits.'],
 ];
 
 const homePage = layout({
@@ -279,8 +306,8 @@ const homePage = layout({
     <div class="hero-text">
       <p class="eyebrow">Open Pattern Format · v${version}${status ? ` ${status.toLowerCase()}` : ''}</p>
       <h1>The open format for garment patterns.</h1>
-      <p class="lede">OPF describes the pieces of a garment, every size they are graded into, and how they are sewn together, in one plain JSON document. A modern replacement for DXF with ASTM&nbsp;D6673 / AAMA&#8209;292 conventions.</p>
-      <p class="actions"><a class="button primary" href="${base}spec/">Read the spec</a><a class="button" href="${base}schema/opf.schema.json">JSON Schema</a></p>
+      <p class="lede">OPF describes the pieces of a garment, every size they are graded into, how they are sewn together and what each piece is, in one plain JSON document. An open replacement for DXF, and a foundation for software agents that work on patterns.</p>
+      <p class="actions"><a class="button primary" href="${base}spec/">Read the spec</a><a class="button" href="${base}taxonomy/">Taxonomy</a><a class="button" href="${base}roadmap/">Roadmap</a></p>
     </div>
     <figure class="hero-figure">
       ${renderExampleSvg(example)}
@@ -293,7 +320,7 @@ const homePage = layout({
   <section class="sample">
     <div>
       <h2>A document looks like this</h2>
-      <p>A style, its size run, and pieces whose geometry is indexed into a per-size vertex pool. Construction data such as seams sits at document level and refers to piece contours by normalized arc length.</p>
+      <p>A style, its size run, and pieces whose geometry is indexed into a per-size vertex pool. Each piece can say what it is, in the terms of the shared taxonomy. Construction data such as seams sits at document level and refers to piece contours by normalized arc length.</p>
       <p><a href="${base}spec/#4-document-structure">Document structure →</a></p>
     </div>
     ${snippet}
@@ -311,17 +338,29 @@ const notFound = layout({
 // ---------------------------------------------------------------- write
 
 rmSync(out, { recursive: true, force: true });
-mkdirSync(join(out, 'spec'), { recursive: true });
-mkdirSync(join(out, 'schema'), { recursive: true });
+for (const dir of ['schema', 'taxonomy', ...Object.values(pages)]) mkdirSync(join(out, dir), { recursive: true });
 writeFileSync(join(out, 'index.html'), homePage);
-writeFileSync(join(out, 'spec/index.html'), specPage);
 writeFileSync(join(out, '404.html'), notFound);
-writeFileSync(join(out, 'SPEC.md'), specSource);
+for (const [file, html] of Object.entries(docPages)) {
+  writeFileSync(join(out, pages[file], 'index.html'), html);
+  writeFileSync(join(out, file), readFileSync(join(root, file), 'utf8'));
+}
 cpSync(join(root, 'site/public'), out, { recursive: true });
 cpSync(join(root, 'examples'), join(out, 'examples'), { recursive: true });
-const schemaText = JSON.stringify(schema, null, 2) + '\n';
-writeFileSync(join(out, 'schema/opf.schema.json'), schemaText);
-writeFileSync(join(out, `schema/opf-${version}.json`), schemaText);
+
+// Every schema version under its $id name, and the current one as opf.schema.json.
+for (const f of readdirSync(join(root, 'schema')).filter((f) => f.endsWith('.json'))) {
+  const text = readFileSync(join(root, 'schema', f), 'utf8');
+  const v = JSON.parse(text).$id.match(/opf-(\d+\.\d+\.\d+)\.json$/)[1];
+  writeFileSync(join(out, `schema/opf-${v}.json`), text);
+  if (f === 'opf.schema.json') writeFileSync(join(out, 'schema/opf.schema.json'), text);
+}
+// Every taxonomy version under its $id name, and the current one as opf-taxonomy.json.
+for (const f of readdirSync(join(root, 'taxonomy')).filter((f) => f.endsWith('.json'))) {
+  const text = readFileSync(join(root, 'taxonomy', f), 'utf8');
+  writeFileSync(join(out, 'taxonomy', `opf-taxonomy-${JSON.parse(text).version}.json`), text);
+  if (f === 'opf-taxonomy.json') writeFileSync(join(out, 'taxonomy/opf-taxonomy.json'), text);
+}
 writeFileSync(join(out, '.nojekyll'), '');
 
-console.log(`Built ${readdirSync(out).length} entries into dist/ (base ${base}, OPF ${version})`);
+console.log(`Built ${readdirSync(out).length} entries into dist/ (base ${base}, OPF ${version}, taxonomy ${taxonomy.version})`);
