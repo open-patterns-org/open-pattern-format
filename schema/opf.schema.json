@@ -3,6 +3,7 @@
   "$id": "https://open-patterns.org/schema/opf-0.5.0.json",
   "title": "Open Pattern Format",
   "description": "JSON-based interchange format for 2D apparel patterns (see SPEC.md)",
+  "$comment": "Specification: https://open-patterns.org/spec/ (Markdown: https://open-patterns.org/SPEC.md). The schema defines structure only; conformance also needs the semantic rules in SPEC.md §11. Classification values come from the OPF Garment Taxonomy: https://open-patterns.org/taxonomy/",
   "type": "object",
   "required": [
     "version",

@@ -5,6 +5,8 @@
 //   SITE_BASE   URL path the site is served under, e.g. "/open-pattern-format/" (default)
 //               or "/" for a custom domain. The Pages workflow sets it from configure-pages.
 //   REPO_URL    GitHub repository URL for header/footer links.
+//   SITE_URL    Canonical origin of the site, default https://open-patterns.org/. Used for
+//               canonical links, the sitemap, social cards and llms.txt, wherever the copy is served.
 import { cpSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -21,12 +23,14 @@ const repoUrl =
   process.env.REPO_URL ??
   (process.env.GITHUB_REPOSITORY ? `https://github.com/${process.env.GITHUB_REPOSITORY}` : 'https://github.com/open-patterns-org/open-pattern-format');
 
+const siteUrl = (process.env.SITE_URL ?? 'https://open-patterns.org/').replace(/\/?$/, '/');
 const specSource = readFileSync(join(root, 'SPEC.md'), 'utf8');
 const taxonomy = JSON.parse(readFileSync(join(root, 'taxonomy/opf-taxonomy.json'), 'utf8'));
 const example = JSON.parse(readFileSync(join(root, 'examples/minimal.opf.json'), 'utf8'));
 const version = specSource.match(/\*\*Version (\d+\.\d+\.\d+)\*\*/)?.[1] ?? pkg.version;
 const statusWord = specSource.match(/\*\*Version [\d.]+\*\*\s*—\s*(\w+)/)?.[1] ?? '';
 const status = statusWord === 'Released' ? '' : statusWord; // only show non-final states
+const released = specSource.match(/\*\*Version [\d.]+\*\*\s*—\s*Released (\d{4}-\d{2}-\d{2})/)?.[1];
 
 // ---------------------------------------------------------------- markdown
 
@@ -135,7 +139,9 @@ function renderDoc(source) {
 const fonts =
   'https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap';
 
-function layout({ title, description, path, body, active }) {
+function layout({ title, description, path, body, active, markdown, jsonLd }) {
+  const canonical = siteUrl + path;
+  const ld = jsonLd ? `\n<script type="application/ld+json">${JSON.stringify(jsonLd).replace(/</g, '\\u003c')}</script>` : '';
   const nav = [
     ['Spec', 'spec/'],
     ['Taxonomy', 'taxonomy/'],
@@ -151,10 +157,18 @@ function layout({ title, description, path, body, active }) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${escapeHtml(title)}</title>
 <meta name="description" content="${escapeHtml(description)}">
+${path === '404' ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="${canonical}">`}
 <meta property="og:type" content="website">
+<meta property="og:url" content="${canonical}">
 <meta property="og:title" content="${escapeHtml(title)}">
 <meta property="og:description" content="${escapeHtml(description)}">
 <meta property="og:site_name" content="Open Pattern Format">
+<meta property="og:image" content="${siteUrl}og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Open Pattern Format: the open format for garment patterns">
+<meta name="twitter:card" content="summary_large_image">${markdown ? `\n<link rel="alternate" type="text/markdown" href="${base}${markdown}" title="${markdown}">` : ''}
+<link rel="alternate" type="text/plain" href="${base}llms.txt" title="llms.txt">${ld}
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="${base}favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -232,13 +246,62 @@ function tocHtml(toc) {
 
 const description =
   'An open, JSON-based format for 2D apparel patterns: pieces, graded sizes, seams and piece semantics. A foundation for pattern exchange and for software agents that work on patterns.';
+const descriptions = {
+  'SPEC.md': `The Open Pattern Format (OPF) ${version} specification: a JSON format for 2D garment and sewing patterns, with pieces, graded sizes, seams, topstitching and piece classification. An open alternative to ASTM/AAMA DXF, with a JSON Schema and conformance rules.`,
+  'TAXONOMY.md': `The OPF Garment Taxonomy ${taxonomy.version}: a brand-neutral vocabulary for classifying garment pattern pieces (body panels, sleeves, collars, cuffs, pockets, …) and garments, for people, tools and software agents.`,
+  'ROADMAP.md': 'The planned versions of the Open Pattern Format: named edges, points of measure, grading, assembly on the body and construction details, plus the taxonomy and tools.',
+};
+
+const author = { '@type': 'Person', name: 'Kristian Sons', url: 'https://github.com/ksons' };
+const publisher = { '@type': 'Organization', name: 'PixaScale GmbH', url: 'https://pixascale.com' };
+const ccBy = 'https://creativecommons.org/licenses/by/4.0/';
+const jsonLds = {
+  'SPEC.md': {
+    '@context': 'https://schema.org',
+    '@type': 'TechArticle',
+    headline: `Open Pattern Format (OPF) Specification ${version}`,
+    alternativeName: 'OPF',
+    description: descriptions['SPEC.md'],
+    version,
+    ...(released && { datePublished: released }),
+    inLanguage: 'en',
+    url: `${siteUrl}spec/`,
+    author,
+    publisher,
+    license: ccBy,
+    isPartOf: { '@type': 'WebSite', name: 'Open Pattern Format', url: siteUrl },
+    about: ['sewing patterns', 'garment patterns', 'apparel CAD', 'file format', 'JSON Schema'],
+    encoding: { '@type': 'MediaObject', encodingFormat: 'text/markdown', contentUrl: `${siteUrl}SPEC.md` },
+    hasPart: { '@type': 'Dataset', name: `OPF JSON Schema ${version}`, url: `${siteUrl}schema/opf-${version}.json`, encodingFormat: 'application/schema+json', license: 'https://www.apache.org/licenses/LICENSE-2.0' },
+  },
+  'TAXONOMY.md': {
+    '@context': 'https://schema.org',
+    '@type': 'DefinedTermSet',
+    name: `OPF Garment Taxonomy ${taxonomy.version}`,
+    description: descriptions['TAXONOMY.md'],
+    version: taxonomy.version,
+    url: `${siteUrl}taxonomy/`,
+    identifier: taxonomy.$id,
+    author,
+    publisher,
+    license: ccBy,
+    hasDefinedTerm: taxonomy.pieceGroups.map((g) => ({
+      '@type': 'DefinedTerm',
+      termCode: g.id,
+      name: g.label ?? g.id,
+      description: g.definition,
+    })),
+  },
+};
 
 function docPage(file, crumb, pageTitle) {
   const path = pages[file];
   const doc = renderDoc(readFileSync(join(root, file), 'utf8'));
   return layout({
     title: pageTitle(doc.title),
-    description,
+    description: descriptions[file] ?? description,
+    markdown: file,
+    jsonLd: jsonLds[file],
     path,
     active: path,
     body: `<div class="doc">
@@ -309,6 +372,15 @@ const homePage = layout({
   title: 'Open Pattern Format (OPF) — an open format for 2D garment patterns',
   description,
   path: '',
+  jsonLd: {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: 'Open Pattern Format',
+    alternateName: ['OPF', 'Open Patterns'],
+    url: siteUrl,
+    description,
+    publisher,
+  },
   body: `<main id="main">
   <section class="hero">
     <div class="hero-text">
@@ -370,5 +442,43 @@ for (const f of readdirSync(join(root, 'taxonomy')).filter((f) => f.endsWith('.j
   if (f === 'opf-taxonomy.json') writeFileSync(join(out, 'taxonomy/opf-taxonomy.json'), text);
 }
 writeFileSync(join(out, '.nojekyll'), '');
+
+// Discovery: sitemap and robots for search engines, llms.txt for agents. All use canonical URLs.
+const today = new Date().toISOString().slice(0, 10);
+const urls = ['', ...Object.values(pages)];
+writeFileSync(
+  join(out, 'sitemap.xml'),
+  `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${urls.map((u) => `  <url><loc>${siteUrl}${u}</loc><lastmod>${today}</lastmod></url>`).join('\n')}
+</urlset>
+`,
+);
+writeFileSync(join(out, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${siteUrl}sitemap.xml\n`);
+writeFileSync(
+  join(out, 'llms.txt'),
+  `# Open Pattern Format (OPF)
+
+> OPF is an open JSON format for 2D garment (sewing) patterns: the cut pieces of a garment, every size they are graded into, how they are sewn together, and what each piece is, classified in the terms of a shared taxonomy. It is an open alternative to ASTM/AAMA DXF and a foundation for software agents that read, change, check and explain patterns. Current version: OPF ${version}, OPF Garment Taxonomy ${taxonomy.version}.
+
+A document is plain JSON, validated by a JSON Schema (2020-12) plus the semantic rules in SPEC.md §11. Geometry uses SVG path semantics; seams are ranges of normalized arc length; every classification and seam records whether it was authored, derived or inferred.
+
+## Specification
+
+- [SPEC.md](${siteUrl}SPEC.md): the complete, normative OPF ${version} specification (Markdown)
+- [JSON Schema](${siteUrl}schema/opf-${version}.json): structure of an OPF ${version} document
+- [Worked example](${siteUrl}examples/minimal.opf.json): a small valid document with two pieces, two sizes, a seam and a topstitch
+
+## Taxonomy
+
+- [TAXONOMY.md](${siteUrl}TAXONOMY.md): the vocabulary for piece groups, roles and attributes, and garment categories and attributes
+- [Taxonomy JSON](${siteUrl}taxonomy/opf-taxonomy-${taxonomy.version}.json): the same vocabulary, machine-readable
+
+## Optional
+
+- [ROADMAP.md](${siteUrl}ROADMAP.md): planned versions
+- [Repository](${repoUrl}): sources, checker (\`npm run check\`), issues
+`,
+);
 
 console.log(`Built ${readdirSync(out).length} entries into dist/ (base ${base}, OPF ${version}, taxonomy ${taxonomy.version})`);
