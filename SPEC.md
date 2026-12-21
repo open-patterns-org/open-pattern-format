@@ -2,7 +2,7 @@
 
 **Version 0.5.0** — Draft
 
-**Authors:** [Kristian Sons](https://github.com/ksons), PixaScale GmbH
+**Authors:** [Kristian Sons](https://github.com/ksons), PixaScale GmbH [🔗](https://pixascale.com "pixascale.com")
 
 OPF is an open format for *2D apparel patterns*: the cut pieces of a garment, the size run they are graded into, how the pieces are sewn together, and what each piece is. Pattern CAD systems, 3D garment tools, marker makers, web viewers, analysis pipelines and software agents can read and write it.
 
