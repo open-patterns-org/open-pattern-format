@@ -52,3 +52,9 @@ npm run preview    # serves dist/ at http://localhost:4321/open-pattern-format/
 ## Implementations
 
 - [`astm-parser`](https://github.com/ksons/astm-parser): ASTM DXF → OPF parser, OPF → SVG, semantic diff, React viewer and CLI.
+
+## License
+
+The specification, the taxonomy and the other documentation (`SPEC.md`, `TAXONOMY.md`, `ROADMAP.md`, `taxonomy/`, `examples/`) are licensed under [CC BY 4.0](LICENSE-SPEC). The JSON Schemas, scripts and website code are licensed under [Apache 2.0](LICENSE).
+
+Copyright 2026 PixaScale GmbH.
