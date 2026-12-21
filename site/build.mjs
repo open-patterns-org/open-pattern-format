@@ -19,7 +19,7 @@ const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
 const base = ((process.env.SITE_BASE ?? '/open-pattern-format/').replace(/\/?$/, '/')).replace(/^\/?/, '/');
 const repoUrl =
   process.env.REPO_URL ??
-  (process.env.GITHUB_REPOSITORY ? `https://github.com/${process.env.GITHUB_REPOSITORY}` : 'https://github.com/ksons/open-pattern-format');
+  (process.env.GITHUB_REPOSITORY ? `https://github.com/${process.env.GITHUB_REPOSITORY}` : 'https://github.com/open-patterns-org/open-pattern-format');
 
 const specSource = readFileSync(join(root, 'SPEC.md'), 'utf8');
 const taxonomy = JSON.parse(readFileSync(join(root, 'taxonomy/opf-taxonomy.json'), 'utf8'));
