@@ -10,14 +10,15 @@ The direction: OPF is an exchange format for patterns, and the foundation for so
 | ------- | ------ | ----- | ------- |
 | 0.1.0 – 0.3.0 | released | Geometry | DXF transcription, then per-size snapshots with vertex pools, closed boundaries, `lines`/`cubic` contours, notches, all ASTM layers. |
 | 0.4.0 | released | Construction | `piece.id`; `sewing` as size-independent contour ranges; `topstitching`, `topstitchStyles`. |
-| **0.5.0** | **draft** | **Semantics** | `garments`; piece and garment `classification` with `source` and `confidence`; `taxonomy` version; the OPF Garment Taxonomy as a separate document. Conformance rules and versioning policy. |
+| **0.5.0** | **draft** | **Semantics** | `garments`; piece and garment `classification` with `source` and `confidence`; `taxonomy` version; the OPF Garment Taxonomy as a separate document. Provenance of seams, so that seams reconstructed by a model are marked as such. Counter-clockwise boundaries and a defined sign for topstitch offsets. |
 | 0.6.0 | planned | Named edges | Names for contour ranges (armhole, neckline, hem, waist, leg opening, center front), as normalized ranges like seam sides, with `source` like classifications. Most are derivable: the range of a body panel sewn to a sleeve cap is its armhole. Edges are what edit instructions name. |
 | 0.7.0 | planned | Measurements | Points of measure: garment measurements between landmarks (chest width, sleeve length, …) per size, with tolerances. They let a person or an agent state and verify a change in garment terms. |
 | 0.8.0 | planned | Grading | A `grading` block: base snapshot plus per-vertex offsets, or grade rules at grade points, with materialized snapshots as a derived form. Size system and body measurements of the size run. |
-| 0.9.0 | planned | Construction details | Explicit seam allowance widths, notch geometry (angle, depth, width), hem and fold allowances. |
+| 0.9.0 | planned | Assembly on the body | Placement of each piece around the body before simulation, as a 3D transform or a body landmark, so that a document is simulation-ready and a tool can compare the drape with a reference. Layer order and relations between garments (*worn over*, *tucked into*) for sets and styling garments. Sources already have this data: 3D garment tools arrange pieces on an avatar. |
+| 0.10.0 | planned | Construction details | Explicit seam allowance widths, notch geometry (angle, depth, width), hem and fold allowances. |
 | 1.0.0 | goal | Stable | See the criteria below. |
 
-The order of 0.6 to 0.9 follows what agents and their users need first. It may change with feedback.
+The order of 0.6 to 0.10 follows what agents and their users need first. It may change with feedback.
 
 ### Criteria for 1.0.0
 

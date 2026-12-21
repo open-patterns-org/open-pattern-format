@@ -498,6 +498,18 @@
         },
         "turned": {
           "type": "boolean"
+        },
+        "source": {
+          "enum": [
+            "authored",
+            "derived",
+            "inferred"
+          ]
+        },
+        "confidence": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
         }
       }
     },

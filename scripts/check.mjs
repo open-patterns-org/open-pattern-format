@@ -125,6 +125,23 @@ export function semanticErrors(doc) {
     if (ts.style !== undefined && !styleIds.has(ts.style)) errors.push(`${at}: unknown style "${ts.style}" (rule 9)`);
   }
 
+  // Recommendation (§5.4): boundaries run counter-clockwise. Reported, not an error.
+  let clockwise = 0;
+  let boundaries = 0;
+  for (const piece of doc.pieces) {
+    for (const snap of Object.values(piece.sizes)) {
+      const idx = contourIndices(snap.boundary);
+      let area = 0;
+      for (let i = 0; i < idx.length; i++) {
+        const [a, b] = [idx[i], idx[(i + 1) % idx.length]];
+        area += snap.vertices[2 * a] * snap.vertices[2 * b + 1] - snap.vertices[2 * b] * snap.vertices[2 * a + 1];
+      }
+      boundaries++;
+      if (area < 0) clockwise++;
+    }
+  }
+  if (clockwise) warnings.push(`${clockwise} of ${boundaries} boundaries run clockwise; counter-clockwise is recommended (§5.4)`);
+
   // Rule 10: garments.
   const garmentIds = new Set();
   for (const [i, g] of (doc.garments ?? []).entries()) {

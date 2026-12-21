@@ -223,6 +223,8 @@ The outline of the piece: the line it is cut along. There is exactly one boundar
 
 A producer that assembles OPF from fragments (for example the layer-1 polylines of an ASTM DXF block, Appendix B) MUST chain them into this single contour.
 
+The boundary SHOULD run **counter-clockwise** in the y-up coordinate system, so that the inside of the piece lies to the left of the direction of travel. A canonical direction makes documents easier to compare, to learn from and to edit, and it gives seam ranges a predictable direction. Many existing sources write either direction, so consumers MUST NOT assume it: a consumer that needs the direction computes it, for example from the sign of the enclosed area.
+
 ### 5.5 Line properties
 
 The other contour-valued properties carry the remaining line geometry of the piece:
@@ -364,7 +366,9 @@ The OPTIONAL document-level `sewing` array records the assembly seams of the sty
     "end": 0.5815
   },
   "fold": { "angle": 180, "strength": 5 },     // OPTIONAL (§7.5)
-  "turned": false                              // OPTIONAL (§7.5)
+  "turned": false,                             // OPTIONAL (§7.5)
+  "source": "authored",                        // OPTIONAL, default authored (§7.6)
+  "confidence": 1                              // OPTIONAL (§7.6)
 }
 ```
 
@@ -411,6 +415,14 @@ The sewn correspondence is linear in arc length between the two sides' traversal
 
 Both are informational for 2D consumers.
 
+### 7.6 Provenance
+
+Seams have the same `source` and `confidence` as classifications, with the same values and meaning (§9.5). Seams used to come only from authoring tools. Models can now reconstruct them from piece shapes, for example for patterns converted from DXF, and such a seam is a hypothesis that a consumer must be able to recognize.
+
+- A seam without `source` is `authored`.
+- A producer MUST write `source` for every seam that no person or authoring tool stated: `derived` for seams computed by fixed rules from authored data, `inferred` for seams estimated by a model, an agent or heuristics.
+- `confidence` follows §9.5: only a calibrated estimate, usually only for `inferred` seams.
+
 ---
 
 ## 8. Topstitching
@@ -441,7 +453,7 @@ The OPTIONAL `topstitching` array records stitch lines that run parallel to a co
 | ------------- | ------- | ------------------------------------------------------------------- |
 | `name`        | string  | Name of the stitch line                                             |
 | `target`      | object  | Where the stitch runs: a piece reference and an optional contour range |
-| `offset`      | number  | Distance between the target contour and the stitch line, in document units |
+| `offset`      | number  | Distance between the target contour and the stitch line, in document units. Positive is towards the inside of the piece (see below) |
 | `extendStart` | boolean | The stitch line extends beyond the start of the range               |
 | `extendEnd`   | boolean | The stitch line extends beyond the end of the range                 |
 | `corner`      | object  | Corner treatment: `curved` (boolean), `curvedLength` (number), `rightAngled` (boolean) |
@@ -449,6 +461,8 @@ The OPTIONAL `topstitching` array records stitch lines that run parallel to a co
 | `style`       | string  | The `id` of an entry in `topstitchStyles`                           |
 
 All fields are OPTIONAL, but a topstitch MUST NOT be an empty object. Producers SHOULD write at least `name` or `target`.
+
+The sign of `offset` does not depend on the direction of the contour. On a closed contour, a positive `offset` lies towards the inside of the area that the contour encloses, and a negative one outside it. On an open contour, a positive `offset` lies to the left of the contour's direction of travel (in y-up coordinates), and a negative one to the right.
 
 `target` uses the same piece reference, contour reference and parameter semantics as a seam side (§7.1–§7.3). A target without `contour` refers to the piece as a whole; producers write that only when the source does not expose the stitched contour. A target without `start` and `end` covers the whole contour.
 
@@ -550,7 +564,7 @@ Every classification value MUST be defined by the declared taxonomy version, unl
 
 ### 9.5 Source and confidence
 
-`source` states where a classification comes from:
+`source` states where a classification, or a seam (§7.6), comes from:
 
 | `source`   | Meaning                                                                                                   |
 | ---------- | --------------------------------------------------------------------------------------------------------- |
@@ -613,7 +627,8 @@ Producers:
 - MUST write conformant documents.
 - MUST write the `version` of the specification that they conform to.
 - MUST keep the order of contour arrays stable across the sizes of a piece (§5.5).
-- MUST write the `source` that is true of each classification: never `authored` for a value that no person or authoring tool stated (§9.5).
+- MUST write the `source` that is true of each classification and each seam: never `authored` for anything that no person or authoring tool stated (§7.6, §9.5).
+- SHOULD write boundaries counter-clockwise (§5.4).
 - SHOULD give every piece an `id`, and SHOULD reference pieces by `id` (§7.1).
 - SHOULD keep a piece's `id` when they change the piece, so that references and comparisons stay valid (§1, goal 6).
 - SHOULD include a snapshot for the base size in every piece (§5.1).
@@ -632,7 +647,9 @@ Consumers:
 - MUST treat the `cubic` segments as authoritative over `curvePoints` (§6.3).
 - MUST NOT assume that a piece exists in every size of the run (§4.4).
 - MUST NOT assume that vertex indices correspond across the snapshots of a piece (§5.3).
-- MUST NOT present an `inferred` classification as a fact (§9.5).
+- MUST NOT assume the direction of a boundary (§5.4).
+- MUST read a seam without `source` as `authored` (§7.6).
+- MUST NOT present an `inferred` classification or seam as a fact (§7.6, §9.5).
 - MAY ignore `qualityValidation`, `fold`, `turned`, `topstitching`, `topstitchStyles`, `garments` and `classification`.
 - SHOULD read a document whose `version` has the same major and minor version as the version they support, whatever its patch version.
 
@@ -671,6 +688,8 @@ These items stay for a future version. [`ROADMAP.md`](ROADMAP.md) gives the plan
 - **Grading rules.** Every size's geometry is stored explicitly. A planned `grading` block will express the size run as the base snapshot plus per-vertex offsets, or as grade rules at grade points, with materialized snapshots as an optional derived form.
 - **Seam allowance** as an explicit width. Today it is implicit in the relationship between `boundary` (cut line) and `sewLines` (stitch line).
 - **Notch geometry**: angle, depth and width.
+- **Placement on the body.** Where each piece sits around the body before simulation, as a 3D transform or as a body landmark. It makes a document simulation-ready and lets a tool compare a draped result with a reference.
+- **Relations between garments**: layer order and relations such as *worn over* and *tucked into*, for sets and styling garments.
 
 ---
 
@@ -682,12 +701,15 @@ These items stay for a future version. [`ROADMAP.md`](ROADMAP.md) gives the plan
 - §9.2, §9.3: Optional `classification` of pieces and garments, with required `source` and optional `confidence`.
 - §9.4: Optional top-level `taxonomy`, the version of the OPF Garment Taxonomy that classification values come from. The taxonomy is published separately, starting with version 0.1.0.
 - §11.2: Rules 10–12 for garments and classification values.
+- §7.6: Optional `source` and `confidence` on seams. A seam without `source` is authored, as all seams in 0.4.0 documents are.
 
 Changes to the text:
 
 - §1: The motivation and goals cover software agents as well as exchange. The non-goal "define a fixed taxonomy of piece types" is replaced: OPF defines a shared vocabulary, but keeps it out of the format schema.
 - §2: New terms: agent, garment, classification, taxonomy.
 - §3.2: Classification `attributes` are the only open maps of the format.
+- §5.4: Boundaries SHOULD run counter-clockwise; consumers do not assume it.
+- §8.1: The sign of a topstitch `offset` is defined: positive is towards the inside. Earlier text did not say.
 - §11.3, §11.4: Producer and consumer rules for classifications, including how to read unknown values.
 - §12: The versioning rules also govern the taxonomy.
 - Appendix C: How agents use OPF.
@@ -889,7 +911,7 @@ Named edges and points of measure (§12.2) will let instructions and reports ref
 
 ## Appendix D: Version history *(informative)*
 
-- **0.5.0** — Semantics, additive (§13): `garments`, piece and garment `classification`, and the `taxonomy` version, with the OPF Garment Taxonomy published separately. Motivation extended to software agents.
+- **0.5.0** — Semantics, additive (§13): `garments`, piece and garment `classification`, and the `taxonomy` version, with the OPF Garment Taxonomy published separately. Provenance of seams. Boundary direction and the sign of topstitch offsets defined. Motivation extended to software agents.
 - **0.4.0** — Construction data, additive: optional `piece.id`; document-level `sewing`, `topstitching` and `topstitchStyles`. Sourced from garment CAD and 3D tools. Its final text added terminology, conformance and versioning sections, and made explicit that piece sizes must be in the size run, `vertices` has even length, vertex indices are in range, and topstitch styles resolve.
 - **0.3.0** — Inverted nesting: pieces hold self-contained per-size snapshots with local vertex pools. The boundary is chained into a single closed contour. Contours with `lines` and `cubic` segments (SVG path semantics). Singular `grainLine` and `mirrorLine`. Notch objects. Point layers as vertex index arrays. Optional `qualityValidation`. Sparse size runs.
 - **0.2.0** — `version` field. `unit` as `"mm"` or `"inch"`. Annotation arrays. All ASTM layers, including sew lines, cutouts, notch types and quality validation.
