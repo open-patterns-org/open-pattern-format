@@ -136,8 +136,24 @@ function renderDoc(source) {
 
 // ---------------------------------------------------------------- layout
 
-const fonts =
-  'https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap';
+// Fonts are served from this site (no requests to third parties): the latin and latin-ext
+// subsets of the Fontsource variable fonts, under the names the stylesheet uses.
+const fontPackages = { inter: 'Inter', 'space-grotesk': 'Space Grotesk', 'jetbrains-mono': 'JetBrains Mono' };
+const fontFiles = [];
+const fontCss = Object.entries(fontPackages)
+  .map(([pkgName, family]) => {
+    const dir = join(root, 'node_modules/@fontsource-variable', pkgName);
+    const css = readFileSync(join(dir, 'index.css'), 'utf8');
+    return [...css.matchAll(/\/\* [\w-]+-(latin|latin-ext)-wght-normal \*\/\s*@font-face \{[\s\S]*?\}/g)]
+      .map((m) => {
+        const file = m[0].match(/files\/([\w-]+\.woff2)/)[1];
+        fontFiles.push([join(dir, 'files', file), file]);
+        return m[0].replace(/font-family: '[^']+'/, `font-family: '${family}'`).replace(/url\(\.\/files\//, 'url(./');
+      })
+      .join('\n');
+  })
+  .join('\n');
+const fonts = `${base}fonts/fonts.css`;
 
 function layout({ title, description, path, body, active, markdown, jsonLd }) {
   const canonical = siteUrl + path;
@@ -171,8 +187,6 @@ ${path === '404' ? '<meta name="robots" content="noindex">' : `<link rel="canoni
 <link rel="alternate" type="text/plain" href="${base}llms.txt" title="llms.txt">${ld}
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="${base}favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="${fonts}">
 <link rel="stylesheet" href="${base}style.css">
 </head>
@@ -195,6 +209,8 @@ ${body}
     <a href="${base}schema/opf.schema.json">JSON Schema</a>
     <a href="${repoUrl}">GitHub</a>
     <a href="${repoUrl}/issues">Issues</a>
+    <a href="${base}legal-notice/">Legal notice</a>
+    <a href="${base}privacy/">Privacy</a>
   </div>
 </footer>
 ${Object.values(pages).includes(path) ? `<script>${tocScript}</script>` : ''}
@@ -408,6 +424,17 @@ const homePage = layout({
 </main>`,
 });
 
+function legalPage(file, path) {
+  const doc = renderDoc(readFileSync(join(root, 'site/content', file), 'utf8'));
+  return layout({
+    title: `${doc.title} — Open Pattern Format`,
+    description: doc.title,
+    path,
+    body: `<main id="main" class="prose narrow"><h1>${escapeHtml(doc.title)}</h1>${doc.html}</main>`,
+  });
+}
+const legalPages = { 'legal-notice/': legalPage('legal-notice.md', 'legal-notice/'), 'privacy/': legalPage('privacy.md', 'privacy/') };
+
 const notFound = layout({
   title: 'Not found — Open Pattern Format',
   description,
@@ -421,6 +448,16 @@ rmSync(out, { recursive: true, force: true });
 for (const dir of ['schema', 'taxonomy', ...Object.values(pages)]) mkdirSync(join(out, dir), { recursive: true });
 writeFileSync(join(out, 'index.html'), homePage);
 writeFileSync(join(out, '404.html'), notFound);
+for (const [path, html] of Object.entries(legalPages)) {
+  mkdirSync(join(out, path), { recursive: true });
+  writeFileSync(join(out, path, 'index.html'), html);
+}
+mkdirSync(join(out, 'fonts'), { recursive: true });
+writeFileSync(join(out, 'fonts/fonts.css'), fontCss + '\n');
+for (const [src, name] of fontFiles) cpSync(src, join(out, 'fonts', name));
+for (const pkgName of Object.keys(fontPackages)) {
+  cpSync(join(root, 'node_modules/@fontsource-variable', pkgName, 'LICENSE'), join(out, 'fonts', `LICENSE-${pkgName}.txt`));
+}
 for (const [file, html] of Object.entries(docPages)) {
   writeFileSync(join(out, pages[file], 'index.html'), html);
   writeFileSync(join(out, file), readFileSync(join(root, file), 'utf8'));
