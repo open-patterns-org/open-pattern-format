@@ -560,6 +560,15 @@ td code {
   white-space: nowrap;
 }
 
+.inline-icon {
+  width: 0.85em;
+  height: 0.85em;
+  vertical-align: -0.05em;
+}
+a:has(> .inline-icon:only-child) {
+  text-decoration: none;
+}
+
 .edit {
   margin-top: 64px;
   font-size: 14px;

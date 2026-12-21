@@ -108,6 +108,13 @@ function renderDoc(source) {
         }
         if (href && /^https?:/.test(href)) c.attrSet('rel', 'noopener');
       }
+      // Images from site/public/ are published at the site root.
+      for (const c of t.children) {
+        if (c.type !== 'image') continue;
+        const src = c.attrGet('src');
+        if (src?.startsWith('site/public/')) c.attrSet('src', base + src.slice('site/public/'.length));
+        c.attrSet('class', 'inline-icon');
+      }
     }
     // Tables scroll horizontally on narrow screens.
     if (t.type === 'table_open') t.attrSet('data-wrap', '');

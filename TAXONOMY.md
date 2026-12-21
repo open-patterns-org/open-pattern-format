@@ -2,7 +2,7 @@
 
 **Version 0.1.0** — Draft
 
-**Authors:** [Kristian Sons](https://github.com/ksons), PixaScale GmbH [🔗](https://pixascale.com "pixascale.com")
+**Authors:** [Kristian Sons](https://github.com/ksons), PixaScale GmbH [![pixascale.com](site/public/external-link.svg)](https://pixascale.com "pixascale.com")
 
 The OPF Garment Taxonomy is the shared vocabulary for saying what a pattern piece or a garment *is*. OPF documents use it in `classification` objects ([SPEC.md §9](SPEC.md#9-garments-and-classification)). The machine-readable source is [`taxonomy/opf-taxonomy.json`](taxonomy/opf-taxonomy.json). The tables in this document are generated from it.
 
