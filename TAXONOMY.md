@@ -83,7 +83,7 @@ Main shell pieces of torso, skirt and trouser legs (front, back, side panels).
 
 | Role | Label | Definition |
 | ---- | ----- | ---------- |
-| `panel` | Panel | Main body piece: front, back, side panel, trouser leg, skirt panel. Also contrast strips or inserts along a body seam (e.g. strips in a raglan seam): assign them to the side they continue into. Use region/position attributes for where. |
+| `panel` | Panel | Main body piece: front, back, side panel, trouser leg, skirt panel. Also contrast strips or inserts along a body seam (e.g. strips in a raglan seam), which belong to the side they continue into. Where the panel sits is given by the region and position attributes. |
 | `yoke` | Yoke | Shaped panel across shoulders, back or hips that a lower panel is sewn to. If the panels continue underneath it (it is sewn on top of them), it is an overlay: trim/applique, region shoulder. |
 | `gusset` | Gusset | Piece inserted where seams meet, to add room for movement: crotch, underarm. Length does not decide: a strip that fills the crotch and runs down the inner legs (knee to knee) is still a gusset (region crotch). A piece that only runs along one seam, such as underarm to hem, is a side panel (body/panel, position side). Not a hood centre strip (use hood/hood-center). |
 | `godet` | Godet | Triangular flare inserted into a slit or seam, usually at a hem. |
@@ -169,7 +169,7 @@ Fabric pieces added to a garment but not part of its shell.
 | Role | Label | Definition |
 | ---- | ----- | ---------- |
 | `label` | Label | Brand, care or size label. |
-| `applique` | Appliqué / overlay | Piece sewn on top of a shell that is complete underneath, decorative or reinforcing, of any size: badge, elbow or forearm patch, a shoulder overlay that looks like a yoke. Use region/position for where (e.g. region shoulder, region arm position back), layer shell. A patch with an opening is a pocket (pocket/patch-pocket). |
+| `applique` | Appliqué / overlay | Piece sewn on top of a shell that is complete underneath, decorative or reinforcing, of any size: badge, elbow or forearm patch, a shoulder overlay that looks like a yoke. Where it sits is given by region and position (e.g. region shoulder, or region arm with position back); its layer is shell. A patch with an opening is a pocket (pocket/patch-pocket). |
 | `strap` | Strap / tab / loop | Strap, tab, belt loop or hanger loop. |
 | `shoulder-pad` | Shoulder pad | Pad shaping the shoulder. |
 | `sleeve-head` | Sleeve head | Wadding strip supporting the sleeve cap. |
@@ -303,7 +303,7 @@ Intended wearer's age group, defined by body height as children's size systems d
 
 #### `sleeveLength`
 
-Where the sleeve ends (garments with sleeves; leave blank otherwise).
+Where the sleeve ends. Only for garments with sleeves.
 
 | Value | Definition |
 | ----- | ---------- |
@@ -325,7 +325,7 @@ Where the leg or hem ends: trousers, skirts, dresses, jumpsuits.
 
 #### `legShape`
 
-Silhouette of the leg from knee to hem, for two-legged bottoms whose legs reach below the knee. Leave blank for tops and when legLength is above-knee (shorts). Independent of fit: a regular-fit pant can be tapered.
+Silhouette of the leg from knee to hem. Only for two-legged bottoms whose legs reach below the knee, so not for shorts. Independent of fit: a regular-fit pant can be tapered.
 
 | Value | Definition |
 | ----- | ---------- |
@@ -374,7 +374,7 @@ Main opening used to put the garment on.
 
 #### `neckline`
 
-What finishes the neckline (tops only; leave blank for bottoms). Hood with a separate stand collar: pick hood.
+What finishes the neckline. Only for tops. A hood with a separate stand collar is hood.
 
 | Value | Definition |
 | ----- | ---------- |
@@ -416,4 +416,4 @@ Why the garment is in the document. Absent means product.
 
 ## 7. History
 
-- **0.1.0** — First published version. Derived from the labelling vocabulary used to classify about 260 sportswear styles by hand and by two classifiers, with brand-specific terms removed. It differs from that vocabulary in two ways: there is no `unknown` group (an unclassified piece has no classification), and definitions say what a value means instead of how to label it.
+- **0.1.0** — First published version. Derived from the labelling vocabulary of a sportswear corpus of about 260 styles, with brand-specific terms removed. 389 pieces of 18 styles were classified by hand with it; all of them fit this version unchanged. It differs from that vocabulary in two ways: there is no `unknown` group (an unclassified piece has no classification), and definitions say what a value means instead of how to label it.

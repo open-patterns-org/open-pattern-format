@@ -22,7 +22,7 @@ Pattern data has two problems today: it does not travel well between tools, and 
 - **No construction data.** Which edges are sewn to which cannot be expressed at all, so every 3D or costing tool reconstructs it by hand.
 - **Hard to consume.** Web and 3D applications need a full DXF parser and knowledge of the ASTM conventions before they can draw a single piece.
 
-**Understanding.** Software agents built on large language models have started to operate CAD systems. In mechanical CAD, vendors expose their modelers to agents, and research has moved from generating parts to making agents reliable: working on a persistent, validated document instead of raw code, and checking that a reported success is a real one. Pattern making has not followed. Research systems generate and edit sewing patterns from text and images, but each invents its own representation and its own piece labels, and none connects to the CAD systems that produce industrial patterns.
+**Understanding.** Software agents built on large language models have started to operate CAD systems. In mechanical CAD, vendors expose their modelers to agents, and research has moved from generating parts to making agents reliable: working on a persistent, validated document instead of raw code, and checking that a reported success is a real one. Pattern making is starting too: research systems generate and edit sewing patterns from text and images, and pattern CAD vendors add AI features to their own tools. What is missing is a common ground. Each research system invents its own representation and its own piece labels, and each vendor's assistant works only inside that vendor's tool. There is no open pattern representation with a shared vocabulary that agents and tools from different makers can all work on.
 
 An agent asked to *lengthen the sleeves by 2 cm* or *add a hood* needs four things:
 
@@ -546,10 +546,7 @@ The values of `group`, `role`, `category` and `attributes` come from the **OPF G
 
 A document that contains a `classification` MUST declare the taxonomy version it uses in the top-level `taxonomy` property, e.g. `"taxonomy": "0.1.0"`. The machine-readable taxonomy of that version is published at `https://open-patterns.org/taxonomy/opf-taxonomy-<version>.json`.
 
-Every classification value MUST be defined by the declared taxonomy version, with two exceptions:
-
-- A `role` MUST be a role of the classification's `group`.
-- A value, attribute name, group or role that starts with `x-` is an extension (§9.6).
+Every classification value MUST be defined by the declared taxonomy version, unless it starts with `x-` and is therefore an extension (§9.6). In addition, a `role` MUST be a role of the classification's `group`.
 
 ### 9.5 Source and confidence
 
@@ -562,6 +559,8 @@ Every classification value MUST be defined by the declared taxonomy version, wit
 | `inferred` | Estimated by a classifier, a model or an agent from geometry, seams and names.                            |
 
 `confidence` is the producer's estimate of the probability that the classification is correct. It is meaningful only when the producer calibrated it. Producers SHOULD write `confidence` for `inferred` classifications when they can calibrate it, and SHOULD NOT write an uncalibrated number.
+
+A classification often combines evidence of different kinds, for example an inferred role with a side derived from the authoring tool. `source` then names the weakest kind that any part of the classification has, in the order `inferred` < `derived` < `authored`. A producer that wants to keep the stronger evidence apart MAY leave the weaker parts out.
 
 An inferred classification is a hypothesis. A person or tool that confirms it SHOULD change `source` to `authored` and remove `confidence`.
 
@@ -687,20 +686,17 @@ These items stay for a future version. [`ROADMAP.md`](ROADMAP.md) gives the plan
 Changes to the text:
 
 - §1: The motivation and goals cover software agents as well as exchange. The non-goal "define a fixed taxonomy of piece types" is replaced: OPF defines a shared vocabulary, but keeps it out of the format schema.
-- §2, §3–§12: Terminology, conventions, conformance and versioning sections, which earlier drafts did not have. They make these rules explicit:
-  - Every key of a piece's `sizes` MUST be a member of the document's `sizes`.
-  - `vertices` MUST have an even number of elements, and vertex indices MUST be in range.
-  - `topstitchStyles` ids MUST be unique, and every topstitch `style` MUST resolve to one of them.
-  - The sort order of the size run is a recommendation, and a producer MAY use a known order of non-numeric sizes.
-- §5.6: Turn points are corners of any contour of the piece, not only of the boundary.
-- §8.2: The fields of `topstitchStyles`, which were only in the schema, are documented.
+- §2: New terms: agent, garment, classification, taxonomy.
+- §3.2: Classification `attributes` are the only open maps of the format.
+- §11.3, §11.4: Producer and consumer rules for classifications, including how to read unknown values.
+- §12: The versioning rules also govern the taxonomy.
 - Appendix C: How agents use OPF.
 
 ---
 
 ## Appendix A: Worked example
 
-A minimal sleeveless top in two sizes: a front and a back panel, sewn along one side seam, with a hem topstitch on the front. Size `M` is size `S` scaled by 1.05, so the normalized seam parameters are the same in both sizes. The front's classification was authored; the back's was inferred by a classifier. The file is [`examples/minimal.opf.json`](examples/minimal.opf.json).
+A minimal sleeveless top in two sizes: a front and a back panel, sewn along one side seam, with a hem topstitch on the front. Size `M` is size `S` scaled by 1.05, so the normalized seam parameters are the same in both sizes. The front's classification was authored; the back's was inferred by a classifier, whose calibrated confidence for this case is 0.9. The file is [`examples/minimal.opf.json`](examples/minimal.opf.json).
 
 The front's boundary runs `0 → 1 → 2 → 3 → 4 → 0` with a total length of 2000 mm in size `S`. Its right edge, from vertex 1 (at 400 mm, parameter 0.2) to vertex 3 (at 1000 mm, parameter 0.5), is sewn to the back's left edge. The back's left edge is traversed in reverse, from vertex 0 (parameter 0, the same point as 1) down to vertex 3 (parameter 0.7). The two notches sit at the midpoints of both traversals (parameters 0.35 and 0.85), so they meet when the seam is sewn.
 
@@ -893,8 +889,8 @@ Named edges and points of measure (§12.2) will let instructions and reports ref
 
 ## Appendix D: Version history *(informative)*
 
-- **0.5.0** — Semantics, additive (§13): `garments`, piece and garment `classification`, and the `taxonomy` version, with the OPF Garment Taxonomy published separately. Motivation extended to software agents. Explicit terminology, conformance and versioning sections.
-- **0.4.0** — Construction data, additive: optional `piece.id`; document-level `sewing`, `topstitching` and `topstitchStyles`. Sourced from garment CAD and 3D tools.
+- **0.5.0** — Semantics, additive (§13): `garments`, piece and garment `classification`, and the `taxonomy` version, with the OPF Garment Taxonomy published separately. Motivation extended to software agents.
+- **0.4.0** — Construction data, additive: optional `piece.id`; document-level `sewing`, `topstitching` and `topstitchStyles`. Sourced from garment CAD and 3D tools. Its final text added terminology, conformance and versioning sections, and made explicit that piece sizes must be in the size run, `vertices` has even length, vertex indices are in range, and topstitch styles resolve.
 - **0.3.0** — Inverted nesting: pieces hold self-contained per-size snapshots with local vertex pools. The boundary is chained into a single closed contour. Contours with `lines` and `cubic` segments (SVG path semantics). Singular `grainLine` and `mirrorLine`. Notch objects. Point layers as vertex index arrays. Optional `qualityValidation`. Sparse size runs.
 - **0.2.0** — `version` field. `unit` as `"mm"` or `"inch"`. Annotation arrays. All ASTM layers, including sew lines, cutouts, notch types and quality validation.
 - **0.1.0** (implicit) — Direct DXF transcription: per-layer shape collections keyed by size, numeric units, a single raw annotation.

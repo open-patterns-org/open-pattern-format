@@ -12,7 +12,7 @@
         {
           "id": "panel",
           "label": "Panel",
-          "definition": "Main body piece: front, back, side panel, trouser leg, skirt panel. Also contrast strips or inserts along a body seam (e.g. strips in a raglan seam): assign them to the side they continue into. Use region/position attributes for where."
+          "definition": "Main body piece: front, back, side panel, trouser leg, skirt panel. Also contrast strips or inserts along a body seam (e.g. strips in a raglan seam), which belong to the side they continue into. Where the panel sits is given by the region and position attributes."
         },
         {
           "id": "yoke",
@@ -218,7 +218,7 @@
         {
           "id": "applique",
           "label": "Appliqué / overlay",
-          "definition": "Piece sewn on top of a shell that is complete underneath, decorative or reinforcing, of any size: badge, elbow or forearm patch, a shoulder overlay that looks like a yoke. Use region/position for where (e.g. region shoulder, region arm position back), layer shell. A patch with an opening is a pocket (pocket/patch-pocket)."
+          "definition": "Piece sewn on top of a shell that is complete underneath, decorative or reinforcing, of any size: badge, elbow or forearm patch, a shoulder overlay that looks like a yoke. Where it sits is given by region and position (e.g. region shoulder, or region arm with position back); its layer is shell. A patch with an opening is a pocket (pocket/patch-pocket)."
         },
         {
           "id": "strap",
@@ -493,7 +493,7 @@
       ]
     },
     "sleeveLength": {
-      "definition": "Where the sleeve ends (garments with sleeves; leave blank otherwise).",
+      "definition": "Where the sleeve ends. Only for garments with sleeves.",
       "values": [
         {
           "id": "short",
@@ -535,7 +535,7 @@
       ]
     },
     "legShape": {
-      "definition": "Silhouette of the leg from knee to hem, for two-legged bottoms whose legs reach below the knee. Leave blank for tops and when legLength is above-knee (shorts). Independent of fit: a regular-fit pant can be tapered.",
+      "definition": "Silhouette of the leg from knee to hem. Only for two-legged bottoms whose legs reach below the knee, so not for shorts. Independent of fit: a regular-fit pant can be tapered.",
       "values": [
         {
           "id": "straight",
@@ -639,7 +639,7 @@
       ]
     },
     "neckline": {
-      "definition": "What finishes the neckline (tops only; leave blank for bottoms). Hood with a separate stand collar: pick hood.",
+      "definition": "What finishes the neckline. Only for tops. A hood with a separate stand collar is hood.",
       "values": [
         {
           "id": "crew",

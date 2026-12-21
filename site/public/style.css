@@ -289,8 +289,8 @@ svg.pattern text {
   margin: 0 auto;
   padding: 24px 24px 56px;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 32px;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 28px;
   border-top: 1px solid var(--rule);
 }
 .features h2 {
@@ -575,6 +575,9 @@ td code {
   }
   .features {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .features > :last-child {
+    grid-column: 1 / -1;
   }
   .doc {
     grid-template-columns: minmax(0, 1fr);

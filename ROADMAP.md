@@ -30,7 +30,7 @@ The order of 0.6 to 0.9 follows what agents and their users need first. It may c
 
 | Version | Status | Content |
 | ------- | ------ | ------- |
-| **0.1.0** | **draft** | 10 piece groups, 40 roles, 6 piece attributes, garment category and 11 garment attributes. Derived from the vocabulary used to label about 260 sportswear styles. |
+| **0.1.0** | **draft** | 10 piece groups, 40 roles, 6 piece attributes, garment category and 11 garment attributes. Derived from a labelling vocabulary for a sportswear corpus; 389 hand-labelled pieces of 18 styles fit it unchanged. |
 | 0.2.0 | planned | Edge names, for format 0.6.0. |
 | later | open | Collar types; more categories and roles as tailored, formal and lingerie garments are classified. |
 | 1.0.0 | goal | Stable ids, evaluated across brands and categories. |
