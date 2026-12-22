@@ -45,6 +45,7 @@ These are not part of the specification, but they decide whether OPF is useful.
 | Tool | Status | Purpose |
 | ---- | ------ | ------- |
 | Conformance checker (`scripts/check.mjs`) | available | Schema and semantic rules, classification values against the taxonomy. |
+| Command line ([opf-cli](https://github.com/open-patterns-org/opf-cli)) | available | Verify, convert and draw documents with one command, for people, scripts and coding agents. |
 | DXF → OPF converter ([dxf2opf](https://github.com/open-patterns-org/dxf2opf)) | available | Read ASTM/AAMA DXF exports of pattern CAD systems. |
 | OPF → DXF converter ([opf2dxf](https://github.com/open-patterns-org/opf2dxf)) | available | Write ASTM/AAMA DXF for pattern CAD systems. |
 | SVG renderer ([opf2svg](https://github.com/open-patterns-org/opf2svg)) | available | Draw documents at true scale. |

@@ -267,7 +267,7 @@ const description =
 const descriptions = {
   'SPEC.md': `The Open Pattern Format (OPF) ${version} specification: a JSON format for 2D garment and sewing patterns, with pieces, graded sizes, seams, topstitching and piece classification. An open alternative to ASTM/AAMA DXF, with a JSON Schema and conformance rules.`,
   'TAXONOMY.md': `The OPF Garment Taxonomy ${taxonomy.version}: a brand-neutral vocabulary for classifying garment pattern pieces (body panels, sleeves, collars, cuffs, pockets, …) and garments, for people, tools and software agents.`,
-  'ECOSYSTEM.md': 'Tools and libraries for the Open Pattern Format (OPF): TypeScript types and validation with @open-patterns/opf, DXF conversion with dxf2opf and opf2dxf, and SVG rendering with opf2svg.',
+  'ECOSYSTEM.md': 'Tools and libraries for the Open Pattern Format (OPF): the opf command line, TypeScript types and validation with @open-patterns/opf, DXF conversion with dxf2opf and opf2dxf, and SVG rendering with opf2svg.',
   'ROADMAP.md': 'The planned versions of the Open Pattern Format: named edges, points of measure, grading, assembly on the body and construction details, plus the taxonomy and tools.',
 };
 
@@ -518,6 +518,7 @@ A document is plain JSON, validated by a JSON Schema (2020-12) plus the semantic
 ## Tools
 
 - [Ecosystem map](${siteUrl}ECOSYSTEM.md): all tools, with installation, supported OPF versions and status
+- [@open-patterns/opf-cli](https://www.npmjs.com/package/@open-patterns/opf-cli): one command to verify, convert and draw documents, made for agents too. \`npx @open-patterns/opf-cli verify --json pattern.opf.json\` after every change to a document; \`npx @open-patterns/opf-cli help\` lists the commands \`verify\`, \`dxf2opf\`, \`opf2dxf\` and \`opf2svg\`
 - [@open-patterns/opf](https://www.npmjs.com/package/@open-patterns/opf): TypeScript types, JSON Schemas, taxonomy and validator. \`npm install @open-patterns/opf\`, then \`import { validate } from '@open-patterns/opf/validate'\`; \`validate(doc)\` returns \`{ valid, version, errors, warnings }\`. Run it after every change to a document
 - [@open-patterns/dxf2opf](https://www.npmjs.com/package/@open-patterns/dxf2opf): converts an ASTM/AAMA DXF pattern to an OPF document. \`npx @open-patterns/dxf2opf pattern.dxf -o pattern.opf.json\`
 - [@open-patterns/opf2dxf](https://www.npmjs.com/package/@open-patterns/opf2dxf): converts an OPF document to an ASTM/AAMA DXF pattern for pattern CAD systems. \`npx @open-patterns/opf2dxf pattern.opf.json -o pattern.dxf\`

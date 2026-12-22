@@ -56,6 +56,7 @@ npm run preview    # serves dist/ at http://localhost:4321/open-pattern-format/
 ## Implementations
 
 - [`@open-patterns/opf`](packages/opf): types, schemas, taxonomy and validator for JavaScript and TypeScript.
+- [`opf-cli`](https://github.com/open-patterns-org/opf-cli): one command to verify, convert and draw OPF documents, for people, scripts and coding agents.
 - [`dxf2opf`](https://github.com/open-patterns-org/dxf2opf): converts ASTM/AAMA DXF patterns to OPF documents.
 - [`opf2dxf`](https://github.com/open-patterns-org/opf2dxf): converts OPF documents to ASTM/AAMA DXF patterns for pattern CAD systems.
 - [`opf2svg`](https://github.com/open-patterns-org/opf2svg): draws OPF documents as SVG at true scale, with every size, seams, topstitches and classification.

@@ -4,10 +4,29 @@ Tools and libraries that work with the Open Pattern Format, by what they do with
 
 | Tool | Category | What it does | Runs as | OPF versions | Status |
 | ---- | -------- | ------------ | ------- | ------------ | ------ |
+| [opf-cli](#opf-cli) | Command line | Verifies, converts and draws documents with one command, for people, scripts and coding agents | Command line | 0.5.0, 0.4.0 | Released on npm |
 | [@open-patterns/opf](#open-patternsopf) | Types, validation | TypeScript types, JSON Schemas, the taxonomy and a validator | Library (JavaScript, TypeScript) | 0.5.0, 0.4.0 | Released on npm |
 | [dxf2opf](#dxf2opf) | Conversion | Converts ASTM/AAMA DXF patterns to OPF documents | Command line, library (JavaScript, TypeScript) | 0.5.0 | Released on npm |
 | [opf2dxf](#opf2dxf) | Conversion | Converts documents to ASTM/AAMA DXF patterns for pattern CAD systems | Command line, library (JavaScript, TypeScript) | 0.5.0, 0.4.0 | Released on npm |
 | [opf2svg](#opf2svg) | Rendering | Converts documents to SVG drawings at true scale | Command line, library (JavaScript, TypeScript) | 0.5.0, 0.4.0 | Released on npm |
+
+## Command line
+
+### opf-cli
+
+One command, `opf`, for the validator and the converters below. It reads files and streams, so the steps combine.
+
+```bash
+npm install -g @open-patterns/opf-cli
+
+opf verify pattern.opf.json
+opf dxf2opf pattern.dxf | opf opf2svg - -o pattern.svg
+```
+
+For scripts and coding agents, `--json` writes results and messages as JSON with stable codes. The documentation has [instructions for agents](https://github.com/open-patterns-org/opf-cli#use-by-programs-and-agents) to copy into a project.
+
+- **Links:** [npm](https://www.npmjs.com/package/@open-patterns/opf-cli), [source and documentation](https://github.com/open-patterns-org/opf-cli)
+- **License:** Apache 2.0
 
 ## Types and validation
 
