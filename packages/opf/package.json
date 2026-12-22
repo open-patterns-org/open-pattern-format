@@ -1,6 +1,6 @@
 {
   "name": "@open-patterns/opf",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "description": "Open Pattern Format (OPF): TypeScript types, JSON Schemas, the OPF Garment Taxonomy and a validator",
   "type": "module",
   "exports": {

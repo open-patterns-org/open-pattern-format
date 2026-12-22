@@ -2,7 +2,7 @@
  * Validation of OPF documents (SPEC.md §11): the JSON Schema of the document's version (§10),
  * then the semantic rules of §11.2, including classification values against the taxonomy (§9.4).
  */
-import { Ajv2020, type ValidateFunction } from 'ajv/dist/2020.js';
+import { Ajv2020, type ErrorObject, type ValidateFunction } from 'ajv/dist/2020.js';
 import { schemas } from './generated/schemas.js';
 import { taxonomies as knownTaxonomies } from './generated/taxonomies.js';
 import { OPF_VERSIONS } from './generated/versions.js';
@@ -37,6 +37,22 @@ function schemaFor(version: string): ValidateFunction | undefined {
   return fn;
 }
 
+/** The message of a schema error, with the property or the values it is about where Ajv leaves them out. */
+function schemaMessage({ keyword, message, params }: ErrorObject): string {
+  switch (keyword) {
+    case 'additionalProperties':
+      return `${message}: ${JSON.stringify(params.additionalProperty)}`;
+    case 'propertyNames':
+      return `${message}: ${JSON.stringify(params.propertyName)}`;
+    case 'enum':
+      return `${message}: ${params.allowedValues.map((v: unknown) => JSON.stringify(v)).join(', ')}`;
+    case 'const':
+      return `${message}: ${JSON.stringify(params.allowedValue)}`;
+    default:
+      return message ?? keyword;
+  }
+}
+
 /** Validate a parsed OPF document: schema first, then the semantic rules. */
 export function validate(doc: unknown, options: ValidateOptions = {}): ValidationResult {
   const version = (doc as { version?: unknown } | null)?.version;
@@ -56,7 +72,7 @@ export function validate(doc: unknown, options: ValidateOptions = {}): Validatio
     return {
       valid: false,
       version,
-      errors: (check.errors ?? []).map((e) => `schema ${version}: ${e.instancePath || '/'} ${e.message}`),
+      errors: (check.errors ?? []).map((e) => `schema ${version}: ${e.instancePath || '/'} ${schemaMessage(e)}`),
       warnings: [],
     };
   }

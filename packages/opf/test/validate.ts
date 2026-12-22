@@ -53,6 +53,20 @@ describe('validate', () => {
     expect(errors).toContain("schema 0.5.0: /pieces/0/classification must have required property 'source'");
   });
 
+  it('names the unexpected property and the allowed values in schema errors', () => {
+    const cases: Array<[(d: any) => void, string]> = [
+      [(d) => (d.colour = 1), '/ must NOT have additional properties: "colour"'],
+      [(d) => (d.pieces[0].foo = 1), '/pieces/0 must NOT have additional properties: "foo"'],
+      [(d) => (d.asset.unit = 'cm'), '/asset/unit must be equal to one of the allowed values: "mm", "inch"'],
+      [
+        (d) => (d.pieces[0].sizes.S.boundary.segments[0].type = 'arc'),
+        '/pieces/0/sizes/S/boundary/segments/0/type must be equal to constant: "lines"',
+      ],
+      [(d) => (d.pieces[0].classification.attributes[''] = 'x'), '/pieces/0/classification/attributes property name must be valid: ""'],
+    ];
+    for (const [change, error] of cases) expect(errorsOf(variant(change))).toContain(`schema 0.5.0: ${error}`);
+  });
+
   it('accepts seam provenance and rejects unknown sources (§7.6)', () => {
     expect(validate(variant((d) => Object.assign(d.sewing[0], { source: 'inferred', confidence: 0.7 }))).valid).toBe(true);
     expect(errorsOf(variant((d) => (d.sewing[0].source = 'guessed')))[0]).toMatch(/sewing\/0\/source/);
