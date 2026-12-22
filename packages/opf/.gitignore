@@ -1,0 +1,5 @@
+dist/
+src/generated/
+LICENSE
+LICENSE-SPEC
+*.tgz

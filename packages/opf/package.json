@@ -1,0 +1,76 @@
+{
+  "name": "@open-patterns/opf",
+  "version": "0.5.0",
+  "description": "Open Pattern Format (OPF): TypeScript types, JSON Schemas, the OPF Garment Taxonomy and a validator",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./schema": {
+      "types": "./dist/schema.d.ts",
+      "import": "./dist/schema.js"
+    },
+    "./taxonomy": {
+      "types": "./dist/taxonomy.d.ts",
+      "import": "./dist/taxonomy.js"
+    },
+    "./validate": {
+      "types": "./dist/validate.d.ts",
+      "import": "./dist/validate.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "!dist/**/*.map",
+    "LICENSE",
+    "LICENSE-SPEC",
+    "README.md"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "generate": "node scripts/generate.mjs",
+    "build": "npm run generate && tsc -p tsconfig.build.json",
+    "typecheck": "npm run generate && tsc --noEmit",
+    "test": "npm run build && vitest run",
+    "prepack": "node scripts/copy-licenses.mjs",
+    "prepublishOnly": "npm test"
+  },
+  "dependencies": {
+    "ajv": "^8.17.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "json-schema-to-typescript": "^15.0.4",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.4"
+  },
+  "keywords": [
+    "opf",
+    "open-pattern-format",
+    "sewing-pattern",
+    "garment",
+    "pattern-making",
+    "json-schema",
+    "taxonomy"
+  ],
+  "author": "Kristian Sons",
+  "license": "Apache-2.0 AND CC-BY-4.0",
+  "homepage": "https://open-patterns.org/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/open-patterns-org/open-pattern-format.git",
+    "directory": "packages/opf"
+  },
+  "bugs": "https://github.com/open-patterns-org/open-pattern-format/issues",
+  "publishConfig": {
+    "access": "public"
+  }
+}

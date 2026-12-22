@@ -14,6 +14,18 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  package-node20:
+    # The package supports Node 20; the site build below runs on Node 22.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npm test -w @open-patterns/opf
+
   build:
     runs-on: ubuntu-latest
     permissions:
@@ -26,8 +38,10 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      # Schema validation and semantic rules over examples/, spec/example sync.
+      # Builds @open-patterns/opf, then validates examples/ with it and checks spec/example sync.
       - run: npm run check
+      # Tests of the @open-patterns/opf package (types, schemas, taxonomy, validator).
+      - run: npm test -w @open-patterns/opf
       - id: pages
         if: github.event_name != 'pull_request'
         uses: actions/configure-pages@v5

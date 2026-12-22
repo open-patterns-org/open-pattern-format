@@ -7,6 +7,7 @@ OPF is an open, JSON-based format for 2D apparel patterns: the pieces of a garme
 - **Roadmap:** [`ROADMAP.md`](ROADMAP.md)
 - **JSON Schema:** [`schema/opf.schema.json`](schema/opf.schema.json) (JSON Schema 2020-12)
 - **Example:** [`examples/minimal.opf.json`](examples/minimal.opf.json)
+- **For JavaScript and TypeScript:** [`@open-patterns/opf`](packages/opf), with types, schemas, the taxonomy and a validator
 
 ## Repository layout
 
@@ -18,7 +19,8 @@ OPF is an open, JSON-based format for 2D apparel patterns: the pieces of a garme
 | `schema/`             | JSON Schemas: `opf.schema.json` for the current version, `opf-<version>.schema.json` for earlier ones. |
 | `taxonomy/`           | The machine-readable taxonomy, `opf-taxonomy.json`.                    |
 | `examples/`           | Conformant example documents. `minimal.opf.json` is Appendix A of the spec. |
-| `scripts/check.mjs`   | Conformance checker: the schema of the document's version, the semantic rules of SPEC.md §11.2, and classification values against the taxonomy. |
+| `packages/opf/`       | The npm package `@open-patterns/opf`: types generated from `schema/`, the schemas and taxonomy as data, and the validator (schema of the document's version, the semantic rules of SPEC.md §11.2, classification values against the taxonomy). |
+| `scripts/check.mjs`   | Command-line checker over the package's validator, plus the repository's consistency checks. |
 | `scripts/taxonomy-tables.mjs` | Regenerates the vocabulary tables of `TAXONOMY.md`.            |
 | `site/`               | Static site generator for GitHub Pages (renders the three documents).  |
 
@@ -26,10 +28,10 @@ OPF is an open, JSON-based format for 2D apparel patterns: the pieces of a garme
 
 ```bash
 npm install
-node scripts/check.mjs path/to/style.opf.json
+npm run check -- path/to/style.opf.json
 ```
 
-The checker selects the schema by the document's `version`, then reports violations of the semantic rules (SPEC.md §11.2) that a JSON Schema cannot express, including classification values that the declared taxonomy version does not define. With no arguments, it checks `examples/` and the repository's consistency: Appendix A of `SPEC.md` matches `examples/minimal.opf.json`, and the tables in `TAXONOMY.md` match `taxonomy/opf-taxonomy.json`.
+In code, use `validate` from [`@open-patterns/opf/validate`](packages/opf). The checker selects the schema by the document's `version`, then reports violations of the semantic rules (SPEC.md §11.2) that a JSON Schema cannot express, including classification values that the declared taxonomy version does not define. With no arguments, it checks `examples/` and the repository's consistency: Appendix A of `SPEC.md` matches `examples/minimal.opf.json`, and the tables in `TAXONOMY.md` match `taxonomy/opf-taxonomy.json`.
 
 ## Website
 
@@ -47,10 +49,11 @@ npm run preview    # serves dist/ at http://localhost:4321/open-pattern-format/
 1. Edit `SPEC.md`, and `schema/opf.schema.json` when the structure changes. The schema is authoritative for structure (SPEC.md §10). Before changing the structure of a released version, keep its schema as `schema/opf-<version>.schema.json`.
 2. To change the vocabulary, edit `taxonomy/opf-taxonomy.json` and run `node scripts/taxonomy-tables.mjs`.
 3. Follow the versioning rules in SPEC.md §12, which also apply to the taxonomy: a change to released normative text, schema or vocabulary needs a new version, and a breaking change must be listed.
-4. Run `npm test`. It runs the checker and builds the site.
+4. Run `npm test`. It builds and tests the package, runs the checker and builds the site. The package's types and data are generated from `schema/` and `taxonomy/`, so they follow automatically.
 
 ## Implementations
 
+- [`@open-patterns/opf`](packages/opf): types, schemas, taxonomy and validator for JavaScript and TypeScript.
 - [`astm-parser`](https://github.com/ksons/astm-parser): ASTM DXF → OPF parser, OPF → SVG, semantic diff, React viewer and CLI.
 
 ## License
