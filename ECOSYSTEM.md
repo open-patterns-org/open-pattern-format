@@ -4,7 +4,7 @@ Tools and libraries that work with the Open Pattern Format, by what they do with
 
 | Tool | Category | What it does | Runs as | OPF versions | Status |
 | ---- | -------- | ------------ | ------- | ------------ | ------ |
-| [opf-cli](#opf-cli) | Command line | Verifies, converts and draws documents with one command, for people, scripts and coding agents | Command line | 0.5.0, 0.4.0 | Released on npm |
+| [opf-cli](#opf-cli) | Command line | Verifies, summarizes, converts and draws documents with one command, for people, scripts and coding agents | Command line | 0.5.0, 0.4.0 | Released on npm |
 | [@open-patterns/opf](#open-patternsopf) | Types, validation | TypeScript types, JSON Schemas, the taxonomy and a validator | Library (JavaScript, TypeScript) | 0.5.0, 0.4.0 | Released on npm |
 | [dxf2opf](#dxf2opf) | Conversion | Converts ASTM/AAMA DXF patterns to OPF documents | Command line, library (JavaScript, TypeScript) | 0.5.0 | Released on npm |
 | [opf2dxf](#opf2dxf) | Conversion | Converts documents to ASTM/AAMA DXF patterns for pattern CAD systems | Command line, library (JavaScript, TypeScript) | 0.5.0, 0.4.0 | Released on npm |
@@ -14,12 +14,14 @@ Tools and libraries that work with the Open Pattern Format, by what they do with
 
 ### opf-cli
 
-One command, `opf`, for the validator and the converters below. It reads files and streams, so the steps combine.
+One command, `opf`, for the validator and the converters below. It reads files and streams, so the steps combine. It also summarizes a document without its geometry, draws PNG, JPEG and WebP images, and prints the JSON Schema and the taxonomy offline.
 
 ```bash
 npm install -g @open-patterns/opf-cli
 
 opf verify pattern.opf.json
+opf info pattern.opf.json
+opf image pattern.opf.json -o pattern.png
 opf dxf2opf pattern.dxf | opf opf2svg - -o pattern.svg
 ```
 
