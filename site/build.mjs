@@ -519,7 +519,7 @@ A document is plain JSON, validated by a JSON Schema (2020-12) plus the semantic
 
 - [Ecosystem map](${siteUrl}ECOSYSTEM.md): all tools, with installation, supported OPF versions and status
 - [@open-patterns/opf](https://www.npmjs.com/package/@open-patterns/opf): TypeScript types, JSON Schemas, taxonomy and validator. \`npm install @open-patterns/opf\`, then \`import { validate } from '@open-patterns/opf/validate'\`; \`validate(doc)\` returns \`{ valid, version, errors, warnings }\`. Run it after every change to a document
-- [opf2svg](https://github.com/open-patterns-org/opf2svg): converts an OPF document to an SVG drawing, from the command line or as a library, to look at a pattern or show it to a person. Not yet on npm; build it from source as the ecosystem map describes
+- [@open-patterns/opf2svg](https://www.npmjs.com/package/@open-patterns/opf2svg): converts an OPF document to an SVG drawing, to look at a pattern or show it to a person. \`npx @open-patterns/opf2svg pattern.opf.json -o pattern.svg\`, or \`generateSVG(doc)\` as a library
 
 ## Optional
 

@@ -5,7 +5,7 @@ Tools and libraries that work with the Open Pattern Format, by what they do with
 | Tool | Category | What it does | Runs as | OPF versions | Status |
 | ---- | -------- | ------------ | ------- | ------------ | ------ |
 | [@open-patterns/opf](#open-patternsopf) | Types, validation | TypeScript types, JSON Schemas, the taxonomy and a validator | Library (JavaScript, TypeScript) | 0.5.0, 0.4.0 | Released on npm |
-| [opf2svg](#opf2svg) | Rendering | Converts documents to SVG drawings at true scale | Command line, library (JavaScript, TypeScript) | 0.5.0, 0.4.0 | Source on GitHub, not yet on npm |
+| [opf2svg](#opf2svg) | Rendering | Converts documents to SVG drawings at true scale | Command line, library (JavaScript, TypeScript) | 0.5.0, 0.4.0 | Released on npm |
 
 ## Types and validation
 
@@ -33,19 +33,19 @@ const { valid, errors, warnings } = validate(JSON.parse(text));
 
 Draws a document as SVG: every piece in every size, seams, topstitches, notches, grain lines and piece labels. Each kind of line is a layer that can be left out, and pieces carry their id and classification as data attributes for styling and scripting. The library uses nothing from Node, so it also runs in the browser.
 
-Until it is published on npm, build it from source:
-
 ```bash
-git clone https://github.com/open-patterns-org/opf2svg.git
-cd opf2svg
-npm install
-npm run build
-node dist/cli.js pattern.opf.json -o pattern.svg
+npx @open-patterns/opf2svg pattern.opf.json -o pattern.svg
+```
+
+```ts
+import { generateSVG } from '@open-patterns/opf2svg';
+
+const svg = generateSVG(JSON.parse(text), { sizes: ['M'] });
 ```
 
 opf2svg skips references that do not resolve, so validate a document first to find errors in it.
 
-- **Links:** [source and documentation](https://github.com/open-patterns-org/opf2svg)
+- **Links:** [npm](https://www.npmjs.com/package/@open-patterns/opf2svg), [source and documentation](https://github.com/open-patterns-org/opf2svg)
 - **License:** Apache 2.0
 
 ## Add a tool
