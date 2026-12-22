@@ -56,6 +56,7 @@ npm run preview    # serves dist/ at http://localhost:4321/open-pattern-format/
 ## Implementations
 
 - [`@open-patterns/opf`](packages/opf): types, schemas, taxonomy and validator for JavaScript and TypeScript.
+- [`opf2svg`](https://github.com/open-patterns-org/opf2svg): draws OPF documents as SVG at true scale, with every size, seams, topstitches and classification.
 - [`astm-parser`](https://github.com/ksons/astm-parser): ASTM DXF → OPF parser, OPF → SVG, semantic diff, React viewer and CLI.
 
 ## License
