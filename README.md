@@ -56,8 +56,9 @@ npm run preview    # serves dist/ at http://localhost:4321/open-pattern-format/
 ## Implementations
 
 - [`@open-patterns/opf`](packages/opf): types, schemas, taxonomy and validator for JavaScript and TypeScript.
+- [`dxf2opf`](https://github.com/open-patterns-org/dxf2opf): converts ASTM/AAMA DXF patterns to OPF documents.
 - [`opf2svg`](https://github.com/open-patterns-org/opf2svg): draws OPF documents as SVG at true scale, with every size, seams, topstitches and classification.
-- [`astm-parser`](https://github.com/ksons/astm-parser): ASTM DXF → OPF parser, OPF → SVG, semantic diff, React viewer and CLI.
+- [`astm-parser`](https://github.com/ksons/astm-parser): semantic diff and React viewer, at format 0.4.0. Its DXF parser and SVG renderer are superseded by dxf2opf and opf2svg.
 
 ## License
 

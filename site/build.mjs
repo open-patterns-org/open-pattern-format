@@ -267,7 +267,7 @@ const description =
 const descriptions = {
   'SPEC.md': `The Open Pattern Format (OPF) ${version} specification: a JSON format for 2D garment and sewing patterns, with pieces, graded sizes, seams, topstitching and piece classification. An open alternative to ASTM/AAMA DXF, with a JSON Schema and conformance rules.`,
   'TAXONOMY.md': `The OPF Garment Taxonomy ${taxonomy.version}: a brand-neutral vocabulary for classifying garment pattern pieces (body panels, sleeves, collars, cuffs, pockets, …) and garments, for people, tools and software agents.`,
-  'ECOSYSTEM.md': 'Tools and libraries for the Open Pattern Format (OPF): TypeScript types and validation with @open-patterns/opf, and SVG rendering with opf2svg.',
+  'ECOSYSTEM.md': 'Tools and libraries for the Open Pattern Format (OPF): TypeScript types and validation with @open-patterns/opf, DXF conversion with dxf2opf, and SVG rendering with opf2svg.',
   'ROADMAP.md': 'The planned versions of the Open Pattern Format: named edges, points of measure, grading, assembly on the body and construction details, plus the taxonomy and tools.',
 };
 
@@ -519,6 +519,7 @@ A document is plain JSON, validated by a JSON Schema (2020-12) plus the semantic
 
 - [Ecosystem map](${siteUrl}ECOSYSTEM.md): all tools, with installation, supported OPF versions and status
 - [@open-patterns/opf](https://www.npmjs.com/package/@open-patterns/opf): TypeScript types, JSON Schemas, taxonomy and validator. \`npm install @open-patterns/opf\`, then \`import { validate } from '@open-patterns/opf/validate'\`; \`validate(doc)\` returns \`{ valid, version, errors, warnings }\`. Run it after every change to a document
+- [@open-patterns/dxf2opf](https://www.npmjs.com/package/@open-patterns/dxf2opf): converts an ASTM/AAMA DXF pattern to an OPF document. \`npx @open-patterns/dxf2opf pattern.dxf -o pattern.opf.json\`
 - [@open-patterns/opf2svg](https://www.npmjs.com/package/@open-patterns/opf2svg): converts an OPF document to an SVG drawing, to look at a pattern or show it to a person. \`npx @open-patterns/opf2svg pattern.opf.json -o pattern.svg\`, or \`generateSVG(doc)\` as a library
 
 ## Optional

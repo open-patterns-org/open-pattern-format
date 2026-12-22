@@ -5,6 +5,7 @@ Tools and libraries that work with the Open Pattern Format, by what they do with
 | Tool | Category | What it does | Runs as | OPF versions | Status |
 | ---- | -------- | ------------ | ------- | ------------ | ------ |
 | [@open-patterns/opf](#open-patternsopf) | Types, validation | TypeScript types, JSON Schemas, the taxonomy and a validator | Library (JavaScript, TypeScript) | 0.5.0, 0.4.0 | Released on npm |
+| [dxf2opf](#dxf2opf) | Conversion | Converts ASTM/AAMA DXF patterns to OPF documents | Command line, library (JavaScript, TypeScript) | 0.5.0 | Released on npm |
 | [opf2svg](#opf2svg) | Rendering | Converts documents to SVG drawings at true scale | Command line, library (JavaScript, TypeScript) | 0.5.0, 0.4.0 | Released on npm |
 
 ## Types and validation
@@ -26,6 +27,27 @@ const { valid, errors, warnings } = validate(JSON.parse(text));
 
 - **Links:** [npm](https://www.npmjs.com/package/@open-patterns/opf), [source and documentation](https://github.com/open-patterns-org/open-pattern-format/tree/main/packages/opf)
 - **License:** Apache 2.0; the included taxonomy is CC BY 4.0
+
+## Conversion
+
+### dxf2opf
+
+Reads the ASTM D6673 / AAMA-292 DXF files that pattern CAD systems such as Gerber AccuMark and CLO export. It groups the blocks into pieces with one snapshot per size, joins each boundary into one closed outline and lifts the metadata into fields. It reports whatever it had to assume, repair or leave out. The library uses nothing from Node.
+
+```bash
+npx @open-patterns/dxf2opf pattern.dxf -o pattern.opf.json
+```
+
+```ts
+import { convertDxf } from '@open-patterns/dxf2opf';
+
+const { document, diagnostics } = convertDxf(bytes);
+```
+
+DXF contains no seams and no classification, so the documents have none.
+
+- **Links:** [npm](https://www.npmjs.com/package/@open-patterns/dxf2opf), [source and documentation](https://github.com/open-patterns-org/dxf2opf)
+- **License:** Apache 2.0
 
 ## Rendering
 
