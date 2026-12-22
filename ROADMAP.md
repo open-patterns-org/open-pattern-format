@@ -46,6 +46,7 @@ These are not part of the specification, but they decide whether OPF is useful.
 | ---- | ------ | ------- |
 | Conformance checker (`scripts/check.mjs`) | available | Schema and semantic rules, classification values against the taxonomy. |
 | DXF → OPF converter ([dxf2opf](https://github.com/open-patterns-org/dxf2opf)) | available | Read ASTM/AAMA DXF exports of pattern CAD systems. |
+| OPF → DXF converter ([opf2dxf](https://github.com/open-patterns-org/opf2dxf)) | available | Write ASTM/AAMA DXF for pattern CAD systems. |
 | SVG renderer ([opf2svg](https://github.com/open-patterns-org/opf2svg)) | available | Draw documents at true scale. |
 | Semantic diff, React viewer | available in [astm-parser](https://github.com/ksons/astm-parser) | Compare and inspect documents. Currently at format 0.4.0. |
 | Piece classifier | in development in astm-parser | Infers piece classifications from seams and geometry (`source: inferred`). |
