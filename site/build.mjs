@@ -1,5 +1,5 @@
 // Builds the GitHub Pages site into dist/ from the repository's single sources:
-// SPEC.md, TAXONOMY.md, ROADMAP.md, schema/*.json, taxonomy/*.json and examples/*.opf.json.
+// SPEC.md, TAXONOMY.md, ECOSYSTEM.md, ROADMAP.md, schema/*.json, taxonomy/*.json and examples/*.opf.json.
 //
 // Environment:
 //   SITE_BASE   URL path the site is served under, e.g. "/open-pattern-format/" (default)
@@ -36,7 +36,7 @@ const released = specSource.match(/\*\*Version [\d.]+\*\*\s*—\s*Released (\d{4
 
 const highlighter = await createHighlighter({
   themes: ['github-light', 'github-dark'],
-  langs: ['json', 'jsonc', 'text', 'bash'],
+  langs: ['json', 'jsonc', 'text', 'bash', 'ts'],
 });
 
 const escapeHtml = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -68,7 +68,7 @@ function slugify(text, seen) {
 }
 
 // Repository documents and the site pages they become.
-const pages = { 'SPEC.md': 'spec/', 'TAXONOMY.md': 'taxonomy/', 'ROADMAP.md': 'roadmap/' };
+const pages = { 'SPEC.md': 'spec/', 'TAXONOMY.md': 'taxonomy/', 'ECOSYSTEM.md': 'ecosystem/', 'ROADMAP.md': 'roadmap/' };
 
 function renderDoc(source) {
   const env = {};
@@ -161,6 +161,7 @@ function layout({ title, description, path, body, active, markdown, jsonLd }) {
   const nav = [
     ['Spec', 'spec/'],
     ['Taxonomy', 'taxonomy/'],
+    ['Ecosystem', 'ecosystem/'],
     ['Roadmap', 'roadmap/'],
     ['Schema', 'schema/opf.schema.json'],
   ]
@@ -205,6 +206,7 @@ ${body}
     <span>OPF ${version}${status ? ` · ${status}` : ''}</span>
     <a href="${base}spec/">Spec</a>
     <a href="${base}taxonomy/">Taxonomy ${taxonomy.version}</a>
+    <a href="${base}ecosystem/">Ecosystem</a>
     <a href="${base}roadmap/">Roadmap</a>
     <a href="${base}schema/opf.schema.json">JSON Schema</a>
     <a href="${repoUrl}">GitHub</a>
@@ -265,6 +267,7 @@ const description =
 const descriptions = {
   'SPEC.md': `The Open Pattern Format (OPF) ${version} specification: a JSON format for 2D garment and sewing patterns, with pieces, graded sizes, seams, topstitching and piece classification. An open alternative to ASTM/AAMA DXF, with a JSON Schema and conformance rules.`,
   'TAXONOMY.md': `The OPF Garment Taxonomy ${taxonomy.version}: a brand-neutral vocabulary for classifying garment pattern pieces (body panels, sleeves, collars, cuffs, pockets, …) and garments, for people, tools and software agents.`,
+  'ECOSYSTEM.md': 'Tools and libraries for the Open Pattern Format (OPF): TypeScript types and validation with @open-patterns/opf, and SVG rendering with opf2svg.',
   'ROADMAP.md': 'The planned versions of the Open Pattern Format: named edges, points of measure, grading, assembly on the body and construction details, plus the taxonomy and tools.',
 };
 
@@ -340,6 +343,7 @@ function docPage(file, crumb, pageTitle) {
 const docPages = {
   'SPEC.md': docPage('SPEC.md', 'Specification', (t) => `${t} Specification, v${version}`),
   'TAXONOMY.md': docPage('TAXONOMY.md', 'Taxonomy', (t) => `${t}, v${taxonomy.version}`),
+  'ECOSYSTEM.md': docPage('ECOSYSTEM.md', 'Ecosystem', () => 'Open Pattern Format (OPF) Ecosystem Map'),
   'ROADMAP.md': docPage('ROADMAP.md', 'Roadmap', () => 'Open Pattern Format (OPF) Roadmap'),
 };
 
@@ -510,6 +514,12 @@ A document is plain JSON, validated by a JSON Schema (2020-12) plus the semantic
 
 - [TAXONOMY.md](${siteUrl}TAXONOMY.md): the vocabulary for piece groups, roles and attributes, and garment categories and attributes
 - [Taxonomy JSON](${siteUrl}taxonomy/opf-taxonomy-${taxonomy.version}.json): the same vocabulary, machine-readable
+
+## Tools
+
+- [Ecosystem map](${siteUrl}ECOSYSTEM.md): all tools, with installation, supported OPF versions and status
+- [@open-patterns/opf](https://www.npmjs.com/package/@open-patterns/opf): TypeScript types, JSON Schemas, taxonomy and validator. \`npm install @open-patterns/opf\`, then \`import { validate } from '@open-patterns/opf/validate'\`; \`validate(doc)\` returns \`{ valid, version, errors, warnings }\`. Run it after every change to a document
+- [opf2svg](https://github.com/open-patterns-org/opf2svg): converts an OPF document to an SVG drawing, from the command line or as a library, to look at a pattern or show it to a person. Not yet on npm; build it from source as the ecosystem map describes
 
 ## Optional
 

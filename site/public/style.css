@@ -612,8 +612,26 @@ a:has(> .inline-icon:only-child) {
   .features {
     grid-template-columns: 1fr;
   }
+}
+
+/* The navigation gets its own row under the brand. */
+@media (max-width: 640px) {
+  :root {
+    --header-h: 80px;
+  }
+  .site-header .bar {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
   .site-header nav {
-    gap: 14px;
+    flex: 1 0 100%;
+    min-width: 0;
+    gap: 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .site-header nav a {
+    font-size: 13px;
   }
   .gh {
     display: none;

@@ -4,6 +4,7 @@ OPF is an open, JSON-based format for 2D apparel patterns: the pieces of a garme
 
 - **Specification:** [`SPEC.md`](SPEC.md) (version 0.5.0)
 - **Taxonomy:** [`TAXONOMY.md`](TAXONOMY.md) (version 0.1.0), the shared vocabulary for piece and garment classification
+- **Ecosystem map:** [`ECOSYSTEM.md`](ECOSYSTEM.md), the tools that work with OPF
 - **Roadmap:** [`ROADMAP.md`](ROADMAP.md)
 - **JSON Schema:** [`schema/opf.schema.json`](schema/opf.schema.json) (JSON Schema 2020-12)
 - **Example:** [`examples/minimal.opf.json`](examples/minimal.opf.json)
@@ -15,6 +16,7 @@ OPF is an open, JSON-based format for 2D apparel patterns: the pieces of a garme
 | --------------------- | --------------------------------------------------------------------- |
 | `SPEC.md`             | The specification. The single source for the website's spec page.     |
 | `TAXONOMY.md`         | The taxonomy: principles, versioning, and vocabulary tables generated from `taxonomy/`. |
+| `ECOSYSTEM.md`        | Tools and libraries that work with OPF. The website's ecosystem page.  |
 | `ROADMAP.md`          | Planned versions of the format, the taxonomy and the tools.            |
 | `schema/`             | JSON Schemas: `opf.schema.json` for the current version, `opf-<version>.schema.json` for earlier ones. |
 | `taxonomy/`           | The machine-readable taxonomy, `opf-taxonomy.json`.                    |
@@ -22,7 +24,7 @@ OPF is an open, JSON-based format for 2D apparel patterns: the pieces of a garme
 | `packages/opf/`       | The npm package `@open-patterns/opf`: types generated from `schema/`, the schemas and taxonomy as data, and the validator (schema of the document's version, the semantic rules of SPEC.md §11.2, classification values against the taxonomy). |
 | `scripts/check.mjs`   | Command-line checker over the package's validator, plus the repository's consistency checks. |
 | `scripts/taxonomy-tables.mjs` | Regenerates the vocabulary tables of `TAXONOMY.md`.            |
-| `site/`               | Static site generator for GitHub Pages (renders the three documents).  |
+| `site/`               | Static site generator for GitHub Pages (renders the four documents).  |
 
 ## Validating a document
 
@@ -58,6 +60,6 @@ npm run preview    # serves dist/ at http://localhost:4321/open-pattern-format/
 
 ## License
 
-The specification, the taxonomy and the other documentation (`SPEC.md`, `TAXONOMY.md`, `ROADMAP.md`, `taxonomy/`, `examples/`) are licensed under [CC BY 4.0](LICENSE-SPEC). The JSON Schemas, scripts and website code are licensed under [Apache 2.0](LICENSE).
+The specification, the taxonomy and the other documentation (`SPEC.md`, `TAXONOMY.md`, `ECOSYSTEM.md`, `ROADMAP.md`, `taxonomy/`, `examples/`) are licensed under [CC BY 4.0](LICENSE-SPEC). The JSON Schemas, scripts and website code are licensed under [Apache 2.0](LICENSE).
 
 Copyright 2026 PixaScale GmbH.

@@ -1,0 +1,53 @@
+# Ecosystem Map
+
+Tools and libraries that work with the Open Pattern Format, by what they do with a document. Planned tools are in the [roadmap](ROADMAP.md#tools).
+
+| Tool | Category | What it does | Runs as | OPF versions | Status |
+| ---- | -------- | ------------ | ------- | ------------ | ------ |
+| [@open-patterns/opf](#open-patternsopf) | Types, validation | TypeScript types, JSON Schemas, the taxonomy and a validator | Library (JavaScript, TypeScript) | 0.5.0, 0.4.0 | Released on npm |
+| [opf2svg](#opf2svg) | Rendering | Converts documents to SVG drawings at true scale | Command line, library (JavaScript, TypeScript) | 0.5.0, 0.4.0 | Source on GitHub, not yet on npm |
+
+## Types and validation
+
+### @open-patterns/opf
+
+The format for JavaScript and TypeScript. It has types for every supported version, the JSON Schemas and the taxonomy as data, and a validator that checks a document against its schema, the semantic rules of [SPEC.md §11.2](SPEC.md#11-conformance) and the taxonomy version it declares.
+
+```bash
+npm install @open-patterns/opf
+```
+
+```ts
+import type { OpfDocument } from '@open-patterns/opf';
+import { validate } from '@open-patterns/opf/validate';
+
+const { valid, errors, warnings } = validate(JSON.parse(text));
+```
+
+- **Links:** [npm](https://www.npmjs.com/package/@open-patterns/opf), [source and documentation](https://github.com/open-patterns-org/open-pattern-format/tree/main/packages/opf)
+- **License:** Apache 2.0; the included taxonomy is CC BY 4.0
+
+## Rendering
+
+### opf2svg
+
+Draws a document as SVG: every piece in every size, seams, topstitches, notches, grain lines and piece labels. Each kind of line is a layer that can be left out, and pieces carry their id and classification as data attributes for styling and scripting. The library uses nothing from Node, so it also runs in the browser.
+
+Until it is published on npm, build it from source:
+
+```bash
+git clone https://github.com/open-patterns-org/opf2svg.git
+cd opf2svg
+npm install
+npm run build
+node dist/cli.js pattern.opf.json -o pattern.svg
+```
+
+opf2svg skips references that do not resolve, so validate a document first to find errors in it.
+
+- **Links:** [source and documentation](https://github.com/open-patterns-org/opf2svg)
+- **License:** Apache 2.0
+
+## Add a tool
+
+If you have built something that reads, writes or checks OPF documents, [open an issue](https://github.com/open-patterns-org/open-pattern-format/issues) or propose a change to this page. Include what the tool does, the OPF versions it supports, its license and a link.
