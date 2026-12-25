@@ -1,5 +1,6 @@
 // Builds the GitHub Pages site into dist/ from the repository's single sources:
 // SPEC.md, TAXONOMY.md, ECOSYSTEM.md, ROADMAP.md, schema/*.json, taxonomy/*.json and examples/*.opf.json.
+// The app of the Playground page is bundled from site/playground/, with everything it needs.
 //
 // Environment:
 //   SITE_BASE   URL path the site is served under, e.g. "/open-pattern-format/" (default)
@@ -10,6 +11,7 @@
 import { cpSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { build } from 'esbuild';
 import MarkdownIt from 'markdown-it';
 import { createHighlighter } from 'shiki';
 import { renderExampleSvg } from './example-svg.mjs';
@@ -155,13 +157,14 @@ const fontCss = Object.entries(fontPackages)
   .join('\n');
 const fonts = `${base}fonts/fonts.css`;
 
-function layout({ title, description, path, body, active, markdown, jsonLd }) {
+function layout({ title, description, path, body, active, markdown, jsonLd, bodyClass, script }) {
   const canonical = siteUrl + path;
   const ld = jsonLd ? `\n<script type="application/ld+json">${JSON.stringify(jsonLd).replace(/</g, '\\u003c')}</script>` : '';
   const nav = [
     ['Spec', 'spec/'],
     ['Taxonomy', 'taxonomy/'],
     ['Ecosystem', 'ecosystem/'],
+    ['Playground', 'playground/'],
     ['Roadmap', 'roadmap/'],
     ['Schema', 'schema/opf.schema.json'],
   ]
@@ -190,8 +193,9 @@ ${path === '404' ? '<meta name="robots" content="noindex">' : `<link rel="canoni
 <link rel="icon" href="${base}favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="${fonts}">
 <link rel="stylesheet" href="${base}style.css">
+${script ? `\n<script type="module" src="${base}${script}"></script>` : ''}
 </head>
-<body>
+<body${bodyClass ? ` class="${bodyClass}"` : ''}>
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-header">
   <div class="bar">
@@ -207,6 +211,7 @@ ${body}
     <a href="${base}spec/">Spec</a>
     <a href="${base}taxonomy/">Taxonomy ${taxonomy.version}</a>
     <a href="${base}ecosystem/">Ecosystem</a>
+    <a href="${base}playground/">Playground</a>
     <a href="${base}roadmap/">Roadmap</a>
     <a href="${base}schema/opf.schema.json">JSON Schema</a>
     <a href="${repoUrl}">GitHub</a>
@@ -407,7 +412,7 @@ const homePage = layout({
       <p class="eyebrow">Open Pattern Format · v${version}${status ? ` ${status.toLowerCase()}` : ''}</p>
       <h1>The open format for garment patterns.</h1>
       <p class="lede">OPF describes the pieces of a garment, every size they are graded into, how they are sewn together and what each piece is, in one plain JSON document. An open replacement for DXF, and a foundation for software agents that work on patterns.</p>
-      <p class="actions"><a class="button primary" href="${base}spec/">Read the spec</a><a class="button" href="${base}taxonomy/">Taxonomy</a><a class="button" href="${base}roadmap/">Roadmap</a></p>
+      <p class="actions"><a class="button primary" href="${base}spec/">Read the spec</a><a class="button" href="${base}playground/">Playground</a><a class="button" href="${base}taxonomy/">Taxonomy</a><a class="button" href="${base}roadmap/">Roadmap</a></p>
     </div>
     <figure class="hero-figure">
       ${renderExampleSvg(example)}
@@ -426,6 +431,17 @@ const homePage = layout({
     ${snippet}
   </section>
 </main>`,
+});
+
+const playgroundPage = layout({
+  title: 'OPF Playground: view OPF and DXF garment patterns in the browser',
+  description:
+    'Open garment patterns in the browser: Open Pattern Format (OPF) documents and ASTM/AAMA DXF files, with all pieces, sizes, seams and measuring. Files are not uploaded.',
+  path: 'playground/',
+  active: 'playground/',
+  bodyClass: 'playground-page',
+  script: 'playground/app.js',
+  body: `<main id="main" class="playground"><noscript>The playground needs JavaScript.</noscript></main>`,
 });
 
 function legalPage(file, path) {
@@ -466,6 +482,20 @@ for (const [file, html] of Object.entries(docPages)) {
   writeFileSync(join(out, pages[file], 'index.html'), html);
   writeFileSync(join(out, file), readFileSync(join(root, file), 'utf8'));
 }
+mkdirSync(join(out, 'playground'), { recursive: true });
+writeFileSync(join(out, 'playground/index.html'), playgroundPage);
+await build({
+  entryPoints: [join(root, 'site/playground/main.tsx')],
+  outfile: join(out, 'playground/app.js'),
+  bundle: true,
+  minify: true,
+  format: 'esm',
+  target: 'es2022',
+  jsx: 'automatic',
+  define: { 'process.env.NODE_ENV': '"production"' },
+  legalComments: 'linked',
+  logLevel: 'warning',
+});
 cpSync(join(root, 'site/public'), out, { recursive: true });
 cpSync(join(root, 'examples'), join(out, 'examples'), { recursive: true });
 
@@ -486,7 +516,7 @@ writeFileSync(join(out, '.nojekyll'), '');
 
 // Discovery: sitemap and robots for search engines, llms.txt for agents. All use canonical URLs.
 const today = new Date().toISOString().slice(0, 10);
-const urls = ['', ...Object.values(pages)];
+const urls = ['', ...Object.values(pages), 'playground/'];
 writeFileSync(
   join(out, 'sitemap.xml'),
   `<?xml version="1.0" encoding="UTF-8"?>
@@ -524,6 +554,10 @@ A document is plain JSON, validated by a JSON Schema (2020-12) plus the semantic
 - [@open-patterns/opf2dxf](https://www.npmjs.com/package/@open-patterns/opf2dxf): converts an OPF document to an ASTM/AAMA DXF pattern for pattern CAD systems. \`npx @open-patterns/opf2dxf pattern.opf.json -o pattern.dxf\`
 - [@open-patterns/opf2svg](https://www.npmjs.com/package/@open-patterns/opf2svg): converts an OPF document to an SVG drawing, to look at a pattern or show it to a person. \`npx @open-patterns/opf2svg pattern.opf.json -o pattern.svg\`, or \`generateSVG(doc)\` as a library
 - [@open-patterns/opf-react](https://www.npmjs.com/package/@open-patterns/opf-react): React viewer for OPF documents, for web apps in which people look at patterns. \`npm install @open-patterns/opf-react react\`, then \`<PatternViewer data={doc} />\` in a parent element with a height. Examples with code: https://open-patterns-org.github.io/opf-react/
+
+## For people
+
+- [Playground](${siteUrl}playground/): opens OPF and DXF files in the browser, without an upload. Send people there who want to look at a pattern without installing anything
 
 ## Optional
 

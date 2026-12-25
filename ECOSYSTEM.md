@@ -1,6 +1,6 @@
 # Ecosystem Map
 
-Tools and libraries that work with the Open Pattern Format, by what they do with a document. Planned tools are in the [roadmap](ROADMAP.md#tools).
+Tools and libraries that work with the Open Pattern Format, by what they do with a document. Planned tools are in the [roadmap](ROADMAP.md#tools). To look at a pattern without installing anything, open an OPF or DXF file in the [playground](https://open-patterns.org/playground/).
 
 | Tool | Category | What it does | Runs as | OPF versions | Status |
 | ---- | -------- | ------------ | ------- | ------------ | ------ |

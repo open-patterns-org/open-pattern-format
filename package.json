@@ -6,17 +6,26 @@
   "type": "module",
   "scripts": {
     "check": "npm run build -w @open-patterns/opf && node scripts/check.mjs",
-    "build": "node site/build.mjs",
+    "build": "npm run build -w @open-patterns/opf && node site/build.mjs",
     "preview": "node site/serve.mjs",
-    "test": "npm run check && npm test -w @open-patterns/opf && npm run build"
+    "typecheck": "npm run build -w @open-patterns/opf && tsc -p site/playground",
+    "test": "npm run check && npm test -w @open-patterns/opf && npm run typecheck && npm run build"
   },
   "devDependencies": {
     "@fontsource-variable/inter": "^5.3.2",
     "@fontsource-variable/jetbrains-mono": "^5.3.1",
     "@fontsource-variable/space-grotesk": "^5.3.1",
+    "@open-patterns/dxf2opf": "^0.5.1",
+    "@open-patterns/opf-react": "^0.5.1",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
     "ajv": "^8.17.1",
+    "esbuild": "^0.28.2",
     "markdown-it": "^14.1.0",
-    "shiki": "^3.2.1"
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "shiki": "^3.2.1",
+    "typescript": "^5.9.3"
   },
   "engines": {
     "node": ">=20"

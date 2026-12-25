@@ -637,3 +637,149 @@ a:has(> .inline-icon:only-child) {
     display: none;
   }
 }
+
+/* ---------------------------------------------------------------- playground */
+
+/* The viewer takes the height that the header and the footer leave. */
+.playground-page {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+.playground-page .site-footer {
+  margin-top: 0;
+  padding: 12px 0;
+  font-size: 13px;
+}
+.playground {
+  flex: 1 0 480px;
+  display: flex;
+  flex-direction: column;
+}
+.playground > noscript {
+  padding: 24px;
+}
+.playground-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  padding: 10px 24px;
+  border-bottom: 1px solid var(--rule);
+  font-size: 14px;
+}
+.playground-bar h1 {
+  font: 700 19px/1.2 var(--font-display);
+  letter-spacing: -0.01em;
+  margin: 0 6px 0 0;
+}
+.playground .button {
+  height: 36px;
+  padding: 0 16px;
+  font-family: inherit;
+  font-size: 14px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.playground-file {
+  display: flex;
+  gap: 8px;
+  min-width: 0;
+  color: var(--muted);
+}
+.playground-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ink);
+  font-weight: 500;
+}
+.playground-hint {
+  margin-left: auto;
+  color: var(--muted);
+}
+.playground-notes {
+  position: relative;
+}
+.playground-notes summary {
+  cursor: pointer;
+  color: var(--accent);
+}
+.playground-notes ul {
+  position: absolute;
+  z-index: 3;
+  top: 100%;
+  left: 0;
+  width: min(480px, 80vw);
+  margin: 8px 0 0;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--paper);
+  box-shadow: 0 6px 24px rgb(15 23 42 / 0.18);
+}
+.playground ul {
+  max-height: 240px;
+  overflow: auto;
+  padding: 12px 16px 12px 32px;
+  font-size: 13.5px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.playground-error {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 24px;
+  background: var(--accent-soft);
+  border-bottom: 1px solid var(--rule);
+  font-size: 14.5px;
+}
+.playground-error > div {
+  min-width: 0;
+}
+.playground-error strong {
+  overflow-wrap: anywhere;
+}
+.playground-error ul {
+  max-height: 120px;
+  margin: 4px 0 0;
+  padding: 0 0 0 20px;
+}
+.playground-viewer {
+  position: relative;
+  flex: 1 0 360px;
+  --opf-background: var(--surface);
+  --opf-surface: var(--paper);
+  --opf-text: var(--ink);
+  --opf-muted: var(--muted);
+  --opf-border: var(--rule);
+  --opf-accent: var(--accent);
+  --opf-font: var(--font-body);
+}
+/* A percentage height does not resolve in a flex item with a minimum height, so the viewer is placed. */
+.playground-viewer > :first-child {
+  position: absolute !important;
+  inset: 0;
+}
+.playground-drop {
+  position: absolute;
+  inset: 12px;
+  display: grid;
+  place-items: center;
+  border: 2px dashed var(--accent);
+  border-radius: 14px;
+  background: color-mix(in oklch, var(--paper) 85%, transparent);
+  font: 600 20px/1.3 var(--font-display);
+  text-align: center;
+  pointer-events: none;
+}
+@media (max-width: 640px) {
+  .playground-bar,
+  .playground-error {
+    padding-inline: 16px;
+  }
+  .playground-hint {
+    margin-left: 0;
+  }
+}

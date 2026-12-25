@@ -42,6 +42,8 @@ jobs:
       - run: npm run check
       # Tests of the @open-patterns/opf package (types, schemas, taxonomy, validator).
       - run: npm test -w @open-patterns/opf
+      # Types of the playground app, which the site build bundles without checking them.
+      - run: npm run typecheck
       - id: pages
         if: github.event_name != 'pull_request'
         uses: actions/configure-pages@v5

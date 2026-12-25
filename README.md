@@ -8,6 +8,7 @@ OPF is an open, JSON-based format for 2D apparel patterns: the pieces of a garme
 - **Roadmap:** [`ROADMAP.md`](ROADMAP.md)
 - **JSON Schema:** [`schema/opf.schema.json`](schema/opf.schema.json) (JSON Schema 2020-12)
 - **Example:** [`examples/minimal.opf.json`](examples/minimal.opf.json)
+- **Playground:** [open-patterns.org/playground](https://open-patterns.org/playground/), to view OPF and DXF files in the browser
 - **For JavaScript and TypeScript:** [`@open-patterns/opf`](packages/opf), with types, schemas, the taxonomy and a validator
 
 ## Repository layout
@@ -25,6 +26,7 @@ OPF is an open, JSON-based format for 2D apparel patterns: the pieces of a garme
 | `scripts/check.mjs`   | Command-line checker over the package's validator, plus the repository's consistency checks. |
 | `scripts/taxonomy-tables.mjs` | Regenerates the vocabulary tables of `TAXONOMY.md`.            |
 | `site/`               | Static site generator for GitHub Pages (renders the four documents).  |
+| `site/playground/`    | The app of the website's [playground](https://open-patterns.org/playground/), which shows OPF and DXF files with `opf-react` and `dxf2opf`. |
 
 ## Validating a document
 
@@ -45,6 +47,8 @@ npm run preview    # serves dist/ at http://localhost:4321/open-pattern-format/
 ```
 
 `SITE_BASE` sets the URL path the site is served under (default `/open-pattern-format/`; use `/` for a custom domain). In CI it comes from `actions/configure-pages`.
+
+The playground is bundled with the validator of this repository, and with `opf-react` and `dxf2opf` from npm. Raise their versions in `package.json` to publish a new viewer or converter there. After a new OPF version, this has to wait until both support it.
 
 ## Changing the specification
 
