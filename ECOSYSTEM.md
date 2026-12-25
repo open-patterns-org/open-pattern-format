@@ -9,6 +9,7 @@ Tools and libraries that work with the Open Pattern Format, by what they do with
 | [dxf2opf](#dxf2opf) | Conversion | Converts ASTM/AAMA DXF patterns to OPF documents | Command line, library (JavaScript, TypeScript) | 0.5.0 | Released on npm |
 | [opf2dxf](#opf2dxf) | Conversion | Converts documents to ASTM/AAMA DXF patterns for pattern CAD systems | Command line, library (JavaScript, TypeScript) | 0.5.0, 0.4.0 | Released on npm |
 | [opf2svg](#opf2svg) | Rendering | Converts documents to SVG drawings at true scale | Command line, library (JavaScript, TypeScript) | 0.5.0, 0.4.0 | Released on npm |
+| [opf-react](#opf-react) | Viewing | Shows documents in web apps, and has the parts to build viewers with your own layers and tools | Library (React) | 0.5.0, 0.4.0 | Released on npm |
 
 ## Command line
 
@@ -109,6 +110,29 @@ const svg = generateSVG(JSON.parse(text), { sizes: ['M'] });
 opf2svg skips references that do not resolve, so validate a document first to find errors in it.
 
 - **Links:** [npm](https://www.npmjs.com/package/@open-patterns/opf2svg), [source and documentation](https://github.com/open-patterns-org/opf2svg)
+- **License:** Apache 2.0
+
+## Viewing
+
+### opf-react
+
+A viewer for React apps. It shows every piece and size with seams, topstitches, notches and all points and lines, and people can pan, zoom, measure and select. Use it as it is, or combine its parts with your own layers, controls and tools. The [playbook](https://open-patterns-org.github.io/opf-react/) has live examples with their code, and opens your own OPF and DXF files in the browser.
+
+```bash
+npm install @open-patterns/opf-react react
+```
+
+```tsx
+import { PatternViewer } from '@open-patterns/opf-react';
+
+<div style={{ height: 600 }}>
+  <PatternViewer data={document} />
+</div>;
+```
+
+The viewer does not check the document, so validate files from elsewhere first.
+
+- **Links:** [playbook](https://open-patterns-org.github.io/opf-react/), [npm](https://www.npmjs.com/package/@open-patterns/opf-react), [source and documentation](https://github.com/open-patterns-org/opf-react)
 - **License:** Apache 2.0
 
 ## Add a tool

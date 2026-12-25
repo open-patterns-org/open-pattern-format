@@ -267,7 +267,7 @@ const description =
 const descriptions = {
   'SPEC.md': `The Open Pattern Format (OPF) ${version} specification: a JSON format for 2D garment and sewing patterns, with pieces, graded sizes, seams, topstitching and piece classification. An open alternative to ASTM/AAMA DXF, with a JSON Schema and conformance rules.`,
   'TAXONOMY.md': `The OPF Garment Taxonomy ${taxonomy.version}: a brand-neutral vocabulary for classifying garment pattern pieces (body panels, sleeves, collars, cuffs, pockets, …) and garments, for people, tools and software agents.`,
-  'ECOSYSTEM.md': 'Tools and libraries for the Open Pattern Format (OPF): the opf command line, TypeScript types and validation with @open-patterns/opf, DXF conversion with dxf2opf and opf2dxf, and SVG rendering with opf2svg.',
+  'ECOSYSTEM.md': 'Tools and libraries for the Open Pattern Format (OPF): the opf command line, TypeScript types and validation with @open-patterns/opf, DXF conversion with dxf2opf and opf2dxf, SVG rendering with opf2svg, and a React viewer with opf-react.',
   'ROADMAP.md': 'The planned versions of the Open Pattern Format: named edges, points of measure, grading, assembly on the body and construction details, plus the taxonomy and tools.',
 };
 
@@ -523,6 +523,7 @@ A document is plain JSON, validated by a JSON Schema (2020-12) plus the semantic
 - [@open-patterns/dxf2opf](https://www.npmjs.com/package/@open-patterns/dxf2opf): converts an ASTM/AAMA DXF pattern to an OPF document. \`npx @open-patterns/dxf2opf pattern.dxf -o pattern.opf.json\`
 - [@open-patterns/opf2dxf](https://www.npmjs.com/package/@open-patterns/opf2dxf): converts an OPF document to an ASTM/AAMA DXF pattern for pattern CAD systems. \`npx @open-patterns/opf2dxf pattern.opf.json -o pattern.dxf\`
 - [@open-patterns/opf2svg](https://www.npmjs.com/package/@open-patterns/opf2svg): converts an OPF document to an SVG drawing, to look at a pattern or show it to a person. \`npx @open-patterns/opf2svg pattern.opf.json -o pattern.svg\`, or \`generateSVG(doc)\` as a library
+- [@open-patterns/opf-react](https://www.npmjs.com/package/@open-patterns/opf-react): React viewer for OPF documents, for web apps in which people look at patterns. \`npm install @open-patterns/opf-react react\`, then \`<PatternViewer data={doc} />\` in a parent element with a height. Examples with code: https://open-patterns-org.github.io/opf-react/
 
 ## Optional
 
