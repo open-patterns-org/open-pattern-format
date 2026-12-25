@@ -50,7 +50,7 @@ These are not part of the specification, but they decide whether OPF is useful.
 | OPF → DXF converter ([opf2dxf](https://github.com/open-patterns-org/opf2dxf)) | available | Write ASTM/AAMA DXF for pattern CAD systems. |
 | SVG renderer ([opf2svg](https://github.com/open-patterns-org/opf2svg)) | available | Draw documents at true scale. |
 | React viewer ([opf-react](https://github.com/open-patterns-org/opf-react)) | available | Show documents in web apps, and build viewers with your own layers and tools. |
-| Semantic diff | available in [astm-parser](https://github.com/ksons/astm-parser) | Compare documents. Currently at format 0.4.0. |
+| Semantic diff | in development | Compare documents and describe what changed. |
 | Piece classifier | in development | Infers piece classifications from seams and geometry (`source: inferred`). |
 | 3D garment tool exporters | in development | Write OPF with sewing data and authored or derived classifications. |
 | Agent tool server (MCP) | planned | Exposes validate, diff, classify and render to agents, so that any agent can work on OPF documents. |
